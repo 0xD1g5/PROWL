@@ -1,0 +1,28 @@
+/* EmptyState -- UI-SPEC section 8. Centered, max-width 480px, --space-2xl vertical. */
+
+.empty-state {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-md);
+  text-align: center;
+}
+
+.empty-state__heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-head);
+  color: var(--color-ink);
+}
+
+/* Body, 14/400, muted. Prose read as a sentence, so Body and not Label -- the two are
+ * 1px apart and are chosen by role, never by appearance. */
+.empty-state__body {
+  margin: var(--space-md) 0 var(--space-lg);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}

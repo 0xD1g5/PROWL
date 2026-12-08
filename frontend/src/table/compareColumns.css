@@ -1,0 +1,43 @@
+/* Compare table cells: ink only, no hue (CMP-06). */
+.compare-cell__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: var(--weight-normal);
+  color: var(--color-ink);
+}
+
+.compare-cell__tag {
+  margin-inline-start: var(--space-xs);
+  padding: 0 var(--space-xs);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  background: var(--color-neutral-tint);
+  border-radius: var(--radius-sm);
+}
+
+.compare-cell__bssid {
+  font-family: var(--font-mono);
+}
+
+.compare-cell__seen {
+  display: block;
+  text-align: center;
+}
+
+.compare-cell__seen--yes {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.compare-cell__seen--no {
+  font-weight: var(--weight-normal);
+  color: var(--color-ink-muted);
+}
+
+.compare-head__drive {
+  display: block;
+  text-align: center;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+}

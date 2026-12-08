@@ -1,0 +1,120 @@
+/*
+ * PqcPosture -- the posture page's layout (Phase 07.4; 07.4-UI-SPEC § Spacing Scale,
+ * § Page structure, § Grid and width budget, § Color rule 3, § Responsive).
+ *
+ * Tokens only. The one px literal allowed in this file is the repo's 1px hairline idiom;
+ * the 1024 breakpoint is inherited (AppShell.css), not added.
+ *
+ * NO COLOUR IS CHOSEN HERE BEYOND INK. The bucket palette lives in PqcChip.css and
+ * PostureCard.css; this file paints text only, so it carries no blue and no green
+ * (D-198 rules 1-2). The captured section's difference from the exposure section is
+ * STRUCTURAL -- its own section, its own heading, last, 72px apart -- never a colour
+ * (D-188, rule 3): its rules use ink tokens only.
+ *
+ * PAGE-LEVEL OVERFLOW (the 07.3 UAT lesson): every region here may shrink below its
+ * content's intrinsic width (min-width: 0), and the select is capped at its field, so the
+ * page itself never scrolls sideways at 375 / 768 / 1024. The one region that scrolls is
+ * card 8's table, inside its own wrapper (PostureCard.css).
+ */
+
+.pqc-posture {
+  display: flex;
+  flex-direction: column;
+  /* Page regions: header -> toolbar -> method note -> exposure -> captured. */
+  gap: var(--space-lg);
+  align-items: stretch;
+  min-width: 0;
+}
+
+.pqc-posture__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: flex-end;
+  min-width: 0;
+}
+
+/* D-750: link buttons bare at rest, underlined on hover and focus (RouteMap.css pattern). */
+.pqc-posture__toolbar a.btn {
+  text-decoration: none;
+}
+
+.pqc-posture__toolbar a.btn:hover,
+.pqc-posture__toolbar a.btn:focus-visible {
+  text-decoration: underline;
+}
+
+/* The Session field reuses .filter-bar__field geometry; it may shrink with the page. */
+.pqc-posture__session {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pqc-posture__session .filter-bar__select {
+  max-width: 100%;
+}
+
+.pqc-posture__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pqc-posture__method,
+.pqc-posture__notice,
+.pqc-posture__lead {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.pqc-posture__section {
+  display: flex;
+  flex-direction: column;
+  /* Section heading -> lead -> card grid. */
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+/* Heading, regular: 20/400. */
+.pqc-posture__section-heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-head);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-head);
+  color: var(--color-ink);
+}
+
+/* D-188: 48 here plus the page's 24 gap = 72px between the two sections. */
+.pqc-posture__section--captured {
+  margin-top: var(--space-2xl);
+}
+
+/* Rule 3: ink only inside the captured section. */
+.posture-captured {
+  color: var(--color-ink);
+}
+
+.pqc-posture__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+
+@media (min-width: 1024px) {
+  .pqc-posture__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Cards 1 and 8 span both tracks; 2|3, 4|5, 6|7 share rows. */
+  .pqc-posture__grid > [data-card="buckets"],
+  .pqc-posture__grid > [data-card="states"] {
+    grid-column: 1 / -1;
+  }
+}

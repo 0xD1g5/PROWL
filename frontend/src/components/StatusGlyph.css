@@ -1,0 +1,20 @@
+/* StatusGlyph: ink on surface, no hue (CMP-06). */
+.status-glyph {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.status-glyph__mark {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: var(--map-status-glyph-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status-glyph__plate {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: var(--map-status-plate-w);
+}

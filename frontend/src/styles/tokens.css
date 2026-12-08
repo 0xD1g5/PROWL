@@ -1,0 +1,595 @@
+/*
+ * PROWL design tokens -- the founding contract for the whole frontend.
+ *
+ * Governing document: .planning/phases/05-frontend-shell-and-session-list/05-UI-SPEC.md.
+ * Every name and every value below is fixed there, with its measured contrast ratio.
+ * Phases 6 through 11 (network table, row detail, route map, polish) inherit these, so
+ * tokens are named for the system rather than for the session list. Do not invent a
+ * token here and do not write a colour, size, radius or spacing literal in a component
+ * stylesheet -- a literal is a contract violation, not a shortcut.
+ *
+ * Offline is a hard project constraint (CLAUDE.md; D-13): everything but map tiles must
+ * work with no network. This file therefore fetches nothing --
+ * no remotely-imported stylesheet, no font-service reference, no external origin of any
+ * kind. Typography is two pinned OFL families bundled as local files under
+ * src/assets/fonts and declared in src/styles/fonts.css, each with a system stack behind it. The offline scan (V-21) greps this file, and
+ * this comment is worded to avoid the literal tokens it searches for so that the text
+ * documenting the rule does not itself trip the check enforcing it.
+ */
+
+:root {
+  /* ---------------------------------------------------------------------
+   * Typefaces -- two bundled local families, a system stack behind each, zero requests made.
+   * ------------------------------------------------------------------ */
+
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* --font-mono is RESERVED for figures the operator compares or verifies:
+   * summary metric values, session-card stat-strip values, the integrity ratio,
+   * duration, distance, local date/time, and from Phase 6 BSSIDs, MACs, channels
+   * and power; from Phase 8 coordinates and error radii; from Phase 10 cluster member counts; from Phase 10.2 a saved query's canonical
+   * query text and a session_key, verbatim strings a reader verifies (A-10.2-4). It is used nowhere else,
+   * because monospace is this system's signal for "a figure you can compare" --
+   * which is why the CollectorBadge's non-version variant (D-21) is deliberately
+   * NOT mono. All mono numerals additionally set font-variant-numeric: tabular-nums
+   * so digits align column-wise between cards. */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* ---------------------------------------------------------------------
+   * Type scale -- exactly 5 sizes and exactly 2 weights.
+   * No size outside {11.52, 13, 14, 20, 28} and no weight outside {400, 600} may
+   * appear in CSS. The fifth size, 11.52px, is the eyebrow and table-header size
+   * (G1-6); it is mono, uppercase, and used for those two roles only. Size and weight compose independently: a role's default
+   * weight is named below, but any declared size may pair with either weight.
+   *
+   * Label (13px) and Body (14px) are 1px apart and are NOT interchangeable.
+   * The size carries almost none of the distinction -- weight and colour do.
+   * Label is always 600 and almost always --color-ink-muted; Body is 400 and
+   * --color-ink. Choose by role, never by appearance: if the text names a
+   * figure it is Label; if it reads as a sentence it is Body. Substituting one
+   * for the other looks almost identical and is still wrong.
+   * ------------------------------------------------------------------ */
+
+  --text-label: 13px; /* stat-strip and metric labels, badge text, field labels */
+  --lh-label: 1.4;
+
+  --text-body: 14px; /* prose, empty state, error body; button labels at weight 600 */
+  --lh-body: 1.5;
+
+  --text-head: 20px; /* session name; stat-strip values (mono, 600) */
+  --lh-head: 1.2;
+
+  --text-disp: 28px; /* summary metric values */
+  --lh-disp: 1.2;
+
+  --text-eyebrow: 11.52px; /* eyebrows and table headers (G1-6), mono, uppercase */
+  --tracking-eyebrow: 0.12em; /* eyebrow letter spacing, weight 600 */
+  --tracking-table-head: 0.08em; /* table-header letter spacing */
+
+  --weight-normal: 400;
+  --weight-semibold: 600;
+
+  /* ---------------------------------------------------------------------
+   * Spacing scale -- all multiples of 4.
+   * ------------------------------------------------------------------ */
+
+  --space-xs: 4px; /* icon-to-label gap, badge vertical padding */
+  --space-sm: 8px; /* label-to-value gap, badge horizontal padding, chip gaps */
+  --space-md: 16px; /* CARD PADDING, default sibling gap, grid gutter */
+  --space-lg: 24px; /* gap between cards, header inner padding */
+  --space-xl: 32px; /* gap between the metric row and the card list */
+  --space-2xl: 48px; /* empty-state vertical padding */
+  --space-3xl: 64px; /* page top/bottom padding (laptop) */
+
+  /* Two sizing tokens, deliberately named apart from the spacing steps above
+   * so neither is ever used as a gap. */
+
+  /* Fixed height for buttons, the upload trigger, and any future input. */
+  --control-h: 40px;
+
+  /* Minimum hit area for EVERY interactive target, at every breakpoint -- not
+   * only on phone. BUILD-SPEC 8.3 mandates field use. Where a control renders
+   * at --control-h (40px), its hit area is padded to 44px; the visual height
+   * does not change. */
+  --touch-min: 44px;
+
+  /* ---------------------------------------------------------------------
+   * Border radius. One 6px radius on every rounded element (G1-5, D-722); the
+   * four names are kept so no component stylesheet has to change, and all four
+   * resolve to the same value. Pills stay pills (their own pill radius, not a
+   * token here). --radius-bar: 0 is the one named token exception: bar fills
+   * (posture row bars, the upload progress fill, the exported report's posture
+   * bars) are square. The rule governs an element's visible outer shape, so the
+   * inner joins of every segmented control (MatchSwitch, the route-map lens
+   * group, the CompareHeadline randomized control and the
+   * ScopePicker kind buttons) keep border-radius: 0 as shipped and are outside
+   * it (D-732); they get no token. The ThemeControl is not in that list: D-737 draws it
+   * as F4 does, a rounded container with an inset pressed pill and no joins.
+   * ------------------------------------------------------------------ */
+
+  --radius-xs: 6px; /* progress-bar track */
+  --radius-sm: 6px; /* badges, chips, skeleton blocks */
+  --radius-md: 6px; /* buttons, inputs, stat strip, inline notices, ErrorPanel */
+  --radius-lg: 6px; /* cards, metric-row panel, map legend and popup, modals */
+  --radius-bar: 0; /* bar fills only; the one square exception */
+
+  /* ---------------------------------------------------------------------
+   * Surfaces and ink -- the 60/30 split. This file holds the LIGHT values only.
+   * The PROWL Ink dark values live in tokens-dark.css, never here, because the
+   * exported report's token parity reads this file and must see light values.
+   * ------------------------------------------------------------------ */
+
+  --color-bg: #F4F5F9; /* dominant 60% -- paper, the field the cards sit on (G1-4) */
+  --color-surface: #ffffff; /* secondary 30% -- cards, metric row, header, panels */
+  --color-surface-sunken: #f3f4f6; /* stat-strip background, progress-bar track */
+
+  --color-border: #DCDAE6; /* rule: card outline, dividers, stat-strip separators (G1-4) */
+  --color-border-strong: #d1d5db; /* input and button outlines, focus-adjacent edges */
+
+  --color-ink: #111827; /* primary text -- 17.74:1 on surface, 16.28:1 on paper, 16.12:1 on sunken */
+  --color-ink-muted: #4A4565; /* labels, secondary text -- 9.01:1 / 8.27:1 / 8.19:1 (G1-4) */
+
+  /* --color-ink-subtle is the dimmed ink for unknown values and tertiary text.
+   * #6A6585 measures 5.51:1 on --color-surface, 5.06:1 on paper (--color-bg) and
+   * 5.00:1 on --color-surface-sunken, so it clears the 4.5:1 body floor on all
+   * three grounds at every size (G1-11). The old large-text-only condition on
+   * sunken (4.39:1) is retired. It stays deliberately not lighter: D-09's dimmed
+   * em-dash must still be READ, because it carries a fact -- this value is
+   * unknown -- and it sits clearly below --color-ink, which is the whole intent
+   * of "dimmed". */
+  --color-ink-subtle: #6A6585;
+
+  /* ---------------------------------------------------------------------
+   * Accent -- the 10%. Two tokens plus a tint, never interchanged.
+   *
+   * --color-accent is reserved for exactly: the Upload session primary button,
+   * the determinate upload progress fill, the indeterminate ingest band, the
+   * keyboard focus ring, the active nav item, from Phase 6 the sorted-column
+   * indicator, and from Phase 7 the open detail region's left rule. It is NOT
+   * for card borders, body links, every button (secondary buttons are outlined
+   * neutral), stat values, or any badge. The budget is countable, per view: at
+   * rest the accent paints at most three standing elements (the active nav item
+   * and the reserved uses the view owns), plus the keyboard focus ring wherever
+   * focus is, plus, on the network table only, exactly one left rule per open
+   * detail region ("three plus one per open row", 07-UI-SPEC A-07-4: the number
+   * of rules equals the number of buttons with aria-expanded="true"). The route
+   * map (Phases 8 to 10) adds no accent use: its only accent paints are the active nav
+   * item and the focus ring. The selected lens option is ink-filled, never accent.
+   * On the query view (10.1-UI-SPEC A-10.1-7) the accent paints the active nav link at
+   * rest; `Run query` takes the accent fill only while the draft has unrun edits; the
+   * sorted caret there is accent (D-695).
+   * On the report views (10.2-UI-SPEC A-10.2-5) the accent paints the active nav link at
+   * rest; `Save report` while the draft has unsaved edits; `Run report` while the scope
+   * draft is unrun; `New report` in the empty-list state only. The exported file uses no
+   * accent.
+   *
+   * The accent is anno blue (D-677). BUILD-SPEC 8.2 spends data blue on
+   * WPA3-transition and enterprise security chips, so the two are told apart by
+   * lightness and treatment, not by hue alone (see the D-677 proof in
+   * 28-UI-SPEC): the accent is a mid-light blue used as a line, ring or button
+   * fill, while data blue is a deep navy used as a chip or marker fill.
+   * --color-accent means "you can act on this"; --color-data-blue means "this
+   * network's security class". As TEXT on paper or sunken the accent fails 4.5:1,
+   * so accent text uses --color-text-accent (G1-10); the label on an accent fill
+   * is --color-on-accent.
+   * ------------------------------------------------------------------ */
+
+  --color-accent: #3B6FE0; /* line, ring or fill; white-on-accent 4.63:1; not for text on paper or sunken */
+  --color-accent-hover: #2F5FCC; /* 5.31:1 on paper, 5.79:1 on white, 5.26:1 on sunken */
+  --color-accent-tint: #eef2ff; /* focus halo */
+  /* Accent as text (G1-10). Not named --color-accent-*: the accent family holds exactly three tokens. */
+  --color-text-accent: #2F5FCC; /* 5.31:1 on paper, 5.79:1 on surface, 5.26:1 on sunken */
+  /* Label on an accent fill: white on #3B6FE0 is 4.63:1 (dark theme: the ground ink). */
+  --color-on-accent: #ffffff;
+  /* Legend swatch plate; the same light plate in both themes so the swatches read as on the map. */
+  --color-legend-plate: #FAFAF8;
+  /* row-wash use retired: 4.32:1 for --color-ink-subtle fails the body floor (07-UI-SPEC A-07-5). */
+
+  /* ---------------------------------------------------------------------
+   * Semantic data palette -- BUILD-SPEC 8.2's security colours, defined now.
+   * These are DATA-ENCODING colours, not interaction colours. Phase 6's chips
+   * and Phase 8/9's marker lens consume them; Phase 5 uses only the badge
+   * subset. Every foreground clears WCAG AA on both --color-surface and its
+   * own tint, and the measured ratios are recorded rather than assumed.
+   *
+   * NEVER HUE ALONE: each of these distinctions also carries a glyph and
+   * distinct text, so removing all colour from the page loses no fact. The
+   * colour is the redundant channel, not the carrier.
+   * ------------------------------------------------------------------ */
+
+  --color-danger: #b91c1c; /* 6.47:1 on white, 5.91:1 on tint -- WEP; integrity mismatch */
+  --color-danger-tint: #fef2f2;
+
+  --color-warning: #92400e; /* 7.09:1 / 6.84:1 -- Open network; not-listed integrity; interpolated */
+  --color-warning-tint: #fffbeb;
+
+  --color-success: #15803d; /* 5.02:1 / 4.79:1 -- WPA/WPA2; fully verified integrity */
+  --color-success-tint: #f0fdf4;
+
+  /* The one token with a two-value pair, and the reason is contrast, not taste:
+   * --color-data-blue at 8.72:1 clears the AA floor for chip FILLS and marker dots;
+   * where the same semantic is rendered as TEXT ON A TINT, use the -strong
+   * variant (9.52:1 on tint). */
+  --color-data-blue: #1e40af; /* 8.72:1 on white -- WPA3-transition, enterprise (G1-3) */
+  --color-data-blue-strong: #1e3a8a; /* 10.36:1 on white, 9.52:1 on its tint (G1-3) */
+  --color-data-blue-tint: #eff6ff;
+
+  /* Collector-version badge; unknown/unclassified data; and the IntegrityBadge's
+   * no-manifest arm (D-20). Neutral and NOT warning for that arm: a missing
+   * .sha256 manifest is a property of the capture, not a failure of verification,
+   * and colouring it amber would accuse the session of a defect it does not have. */
+  --color-neutral: #4b5563; /* 7.56:1 on white */
+  --color-neutral-tint: #f3f4f6;
+
+  /* ---------------------------------------------------------------------
+   * Phase 6 table sizing. A table is made of sizes, and this file forbids a
+   * size literal in a component stylesheet -- so the row height, the header
+   * height, the five fixed column widths and the SSID floor are declared here
+   * rather than reinvented in each Wave-2/3 stylesheet. Named apart from the
+   * spacing steps for the same reason --control-h is: none of these is ever a
+   * gap. No colour, radius or spacing token is added; the accent reservation
+   * and the semantic data palette above are CONSUMED by this phase, unedited.
+   * ------------------------------------------------------------------ */
+
+  /* Body cell at 14px/1.5 (21px) plus --space-sm top and bottom = 37px; 40px
+   * rounds that onto the 4-grid and keeps a 3,706-row set scannable without
+   * dropping to a 32px "compact" row that would break the --space-sm pad.
+   * This equals --control-h today and is STILL a separate token: changing the
+   * button height must not silently change the table's density, and one token
+   * doing two jobs is exactly how that happens unnoticed. */
+  --table-row-h: 40px;
+
+  /* --touch-min, NOT a taste decision. Every sortable header is a real button
+   * filling its cell, so the header row's height IS its hit area. */
+  --table-head-h: 44px;
+
+  --table-col-vendor: 200px; /* fits `Cisco Systems, Inc` at 14px; longer vendors truncate with a title */
+  --table-col-channel: 104px; /* G1-6 header `CHANNEL` (11.52px mono, 0.08em tracking, 55px measured) + 2 x --space-md + --space-xs gap + caret = ~99px, rounded to the 8-grid (D-745) */
+  --table-col-band: 96px; /* `2.4 GHz` plus pad, plus the caret */
+  --table-col-security: 168px; /* `WPA3-transition` -- the longest chip label in the closed vocabulary -- at Label size plus chip pad */
+  --table-col-power: 96px; /* `-100 dBm` in mono plus pad, plus the caret */
+  --table-col-best-power: 112px; /* D-772: the comparison table's `BEST POWER` header (G1-6, 11.52px mono, 0.08em tracking, 78px measured) + --space-xs gap + 7.84px caret = ~90px, plus 2 x --space-sm header padding = ~106px, rounded up to the 8-grid; 104px (--table-col-channel) cut the label by ~2px */
+
+  /* The floor the SSID column may not shrink below inside the horizontal
+   * scroll region. */
+  --table-ssid-min: 200px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 06.1 floating-panel sizing. The column picker is a floating panel,
+   * and this file forbids a size literal in a component stylesheet -- so its
+   * width is declared here rather than written into the picker's stylesheet.
+   * No colour, radius or spacing token is added; the panel consumes
+   * --radius-lg and the existing spacing steps, unedited.
+   * ------------------------------------------------------------------ */
+
+  /* The longest picker row is SSID's: a 16px checkbox, an 8px gap, and the
+   * reason `Always shown: identifies each row` at 14px (about 231px), plus
+   * --space-md padding on both sides, comes to about 287px -- rounded up to
+   * the 8-grid. A reason that still runs long in another system font WRAPS;
+   * it is never truncated, because a truncated reason would fail D-104. Named
+   * generically (popover, not column-picker) so a later floating panel reuses
+   * this width rather than adding a second one. Phase 08 adds two more consumers at the
+   * same width: the map legend and the map popup wrapper (A-08-5). */
+  --popover-w: 288px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 7 detail-region sizing. The expanded row's clients sub-table is a
+   * table, and this file forbids a size literal in a component stylesheet --
+   * so its one new column width and the outer table's floor are declared
+   * here. No colour, radius or spacing token is added; the detail region
+   * consumes the existing steps and the Phase 6 column widths, unedited.
+   * ------------------------------------------------------------------ */
+
+  /* The Client MAC column: 17 mono characters at 14px (about 143px), plus the
+   * --space-xs gap, plus the `rand` tag (4 characters at 13/600, about 30px,
+   * plus --space-sm padding each side: about 46px), plus --space-sm cell
+   * padding each side (16px) -- about 209px, rounded up to the 8-grid. */
+  --detail-col-mac: 216px;
+
+  /* The narrowest width the clients sub-table fits in: MAC 216 + vendor 200
+   * (--table-col-vendor) + power 96 (--table-col-power) + a 200px probes floor
+   * (--table-ssid-min) = 712, plus the detail padding (2 x 16) and the 2px
+   * rule = 746, rounded up to the 8-grid. Applied to the OUTER table, so the
+   * detail region scrolls inside the existing scroll region; with all six
+   * columns shown the table's own minimum already exceeds it
+   * (1,136px for 07.3's eight-column default, A-07.3-4). */
+  --table-min-w: 752px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 07.2 PQC column sizing. Three new table columns (PQC, PQ bits,
+   * ≈ NIST level), and this file forbids a size literal in a component
+   * stylesheet -- so their widths are declared here. No colour, radius,
+   * spacing or type token is added. Measured 2026-10-01 against SF Pro
+   * (Semibold for Label 13/600, Regular for Body 14) and SF Mono at 14px;
+   * each keeps the ~24px font-fallback headroom --table-col-security keeps
+   * over `WPA3-transition` (95.8px). Each is its own name even where a value
+   * matches another (--table-col-pqc-bits equals --table-col-power): one
+   * token doing two jobs is how a density change slips through unnoticed.
+   * ------------------------------------------------------------------ */
+
+  /* Longest chip `! Quantum-vulnerable`: label 119.1px + `!` ~4px + the
+   * --space-xs gap 4 + chip padding 2 x 8 + cell padding 2 x 16 = ~175px;
+   * plus 24px headroom = 199, rounded up to the 8-grid. */
+  --table-col-pqc: 200px;
+
+  /* G1-6 header `PQ BITS` (11.52px mono uppercase, 55px measured) + --space-xs 4 +
+   * caret ~10 + cell padding 32 = ~99px, rounded up to the 8-grid (D-745; was 96px
+   * for the old 13px mixed-case label). The widest value, `≈128` in mono 14, is 34.6px. */
+  --table-col-pqc-bits: 104px;
+
+  /* G1-6 header `≈ NIST LEVEL` (11.52px mono uppercase, 94px measured) + 4 + caret
+   * ~10 + 32 = ~138px, rounded up to the 8-grid (D-745; was 128px for the old label).
+   * The widest value, `— (none)` at Body 14, is 52.9px. */
+  --table-col-pqc-nist: 144px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 07.3 State column sizing (D-179, D-180). One new table column,
+   * visible by default, and this file forbids a size literal in a component
+   * stylesheet -- so its width is declared here. No colour, radius, spacing
+   * or type token is added.
+   * ------------------------------------------------------------------ */
+
+  /* Content box 80px plus 2 x 8 padding = 96 (96 - 2 x 8 = 80). This column
+   * alone pads at --space-sm (8px) instead of --space-md, exception E-07.3-1,
+   * applied by the route: at the inherited 16px the content box would be 64px
+   * and the locked literal `outside US` would truncate. Chrome-measured at
+   * Body 14 (headless, 2026-10-01): `outside US` 70.5px, a two-state pair label 53.5px;
+   * header `State` 33.7 + --space-xs 4 + caret ~10 = 47.7px. 1,040 + 96 =
+   * 1,136, the default table minimum the operator confirmed (R-07.3-1). */
+  --table-col-state: 96px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 07.4 posture bar sizing (D-197; 07.4-UI-SPEC § New sizing
+   * tokens). The posture cards draw CSS bars, and this file forbids a
+   * size literal in a component stylesheet -- so their dimensions are
+   * declared here. No colour, radius, spacing or type token is added.
+   * ------------------------------------------------------------------ */
+
+  /* The card-1 composite bar. One Label line-height (13 x 1.4 = 18.2)
+   * would make the bar read as text; 16 sits on the 4-grid and stays
+   * clearly a graphic. */
+  --posture-bar-h: 16px;
+
+  /* Row bars inside cards 2, 4 and 6: half the composite, because a row
+   * bar is a secondary read beside its figures. */
+  --posture-rowbar-h: 8px;
+
+  /* The row-bar track width. At 1024px a half-card interior is 442px;
+   * 96 + 16 cell padding leaves 234px for the label beside two numeric
+   * columns. */
+  --posture-rowbar-w: 96px;
+
+  /* Minimum painted width of any non-zero segment or fill, so a count
+   * that rounds to 0.0% (ref-drive: the 1 uncertain AP) is still visible as
+   * a sliver. A zero count paints nothing. */
+  --posture-seg-min: 4px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 08 route-map paint weights and sizes (08-UI-SPEC § New tokens).
+   * No colour, radius, spacing or type token is added; each value's
+   * derivation is recorded beside it.
+   * ------------------------------------------------------------------ */
+
+  /* The measured dot's surface-colour stroke: separates near-overlapping dots
+   * and a dot from the track under it. At 2px a 12px dot loses a third of its
+   * fill. */
+  --map-dot-halo-w: 1px;
+
+  /* Interpolated ring stroke. At 1px a dashed ring on a light ground reads as
+   * noise. */
+  --map-ring-w: 2px;
+
+  /* Ring dash. On an r=8 ring (50.3px circumference) this gives 6.3 dashes,
+   * clearly broken and distinct from the solid dot in greyscale. */
+  --map-ring-dash: 4px 4px;
+
+  /* Faint error-radius circle edge: never heavier than the ring it qualifies. */
+  --map-radius-w: 1px;
+
+  /* Radius edge opacity: neutral at 0.4 on white is about #b7bbc1. */
+  --map-radius-stroke-opacity: 0.4;
+
+  /* Radius fill opacity. One circle is drawn per distinct (position, radius)
+   * pair (D-222), so identical circles never stack. Worst case six overlapping
+   * circles: 1 - 0.94^6, about 31 percent. Without D-222 the 37 identical
+   * circles at the largest stack would reach 1 - 0.94^37, about 90 percent. */
+  --map-radius-fill-opacity: 0.06;
+
+  /* Track stroke: wider than the ring stroke so a line never reads as a marker
+   * edge. */
+  --map-track-w: 4px;
+
+  /* Track opacity: ink-subtle at 0.8 on white is about 3.3:1, clearing the
+   * 3:1 floor for a graphic. One polyline is one path, so opacity never
+   * compounds where the track crosses itself. */
+  --map-track-opacity: 0.8;
+
+  /* ---- Track cross-check (Phase 26, D-646) ---------------------------
+   * The outlier connector is told from the track by width, dash and tone,
+   * never hue. */
+
+  /* Connector stroke: half the 4px track, so a line never reads as a second
+   * track, and the same weight as a ring stroke. */
+  --map-outlier-w: 2px;
+
+  /* Connector dash: 6px on, 4px off, butt caps. Longer than the ring dash
+   * (4px 4px) so a connector and a ring are never confused in greyscale. */
+  --map-outlier-dash: 6px 4px;
+
+  /* Legend swatch box: holds the r=8 ring plus its 2px stroke (18px) and the
+   * swatch's r=11 radius circle. */
+  --map-swatch: 24px;
+
+  /* Max height of a stacked popup's list before it scrolls: about 2.4 entries
+   * show, the cut-off third signalling that the list scrolls. */
+  --map-popup-list-h: 320px;
+
+  /* Floor for the map stage. The stage never shrinks below this; the page scrolls by any shortfall rather than squeezing the map (09-UI-SPEC R-09-4). D-299 / A-11-11 budgets (11-UI-SPEC § 3): 375x667 no key, header 105 + toolbar 217 (the name folded into the links row below 640) + notice 143 + stage 200 = 665; 667x375 with a key, header 60 (block padding --space-sm below 480 tall) + toolbar 113 + stage 200 = 373. D-726: DEV-01 (32px phone wordmark) and the F4 third row for the theme control (D-737) supersede the D-299 / A-11-11 375x667 header figure of 105; the phone header now measures 171px at 375x667 (measured 2026-11-02 in 29-04), accepted (D-738), and the page scrolls by the shortfall (R-09-4). */
+  --map-min-h: 200px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 09 categorical and signal palette (09-UI-SPEC § New tokens).
+   * Data-encoding colours for map markers and legend swatches only, never on
+   * an interactive control. Red, amber, green and blue stay security-only
+   * (D-231). Hexes are static with measured contrast ratios (no colour
+   * library); every one clears 3:1 on white, the no-tiles ground and
+   * Positron's water.
+   * ------------------------------------------------------------------ */
+
+  --color-cat-1: #5b1a69; /* 11.69:1 on white, 8.27:1 on water -- Band 2.4 GHz; vendor rank 1 */
+  --color-cat-2: #527869; /* 4.94:1 on white, 3.50:1 on water -- Band 5 GHz; vendor rank 2 */
+  --color-cat-3: #3b4203; /* 10.68:1 on white, 7.56:1 on water -- vendor rank 3 */
+  --color-cat-4: #c43f63; /* 4.95:1 on white, 3.51:1 on water -- vendor rank 4 */
+  --color-cat-5: #7b58b6; /* 5.37:1 on white, 3.80:1 on water -- Band 6 GHz; vendor rank 5 */
+  --color-cat-6: #16604a; /* 7.48:1 on white, 5.30:1 on water -- vendor rank 6 */
+  --color-cat-7: #6c7623; /* 4.94:1 on white, 3.49:1 on water -- vendor rank 7 */
+  --color-cat-8: #744e77; /* 6.78:1 on white, 4.80:1 on water -- vendor rank 8 */
+  --color-signal-1: #9565b6; /* 4.36:1 on white, 3.09:1 on water -- Signal weakest, below -90 dBm */
+  --color-signal-2: #7d4e9d; /* 6.09:1 on white, 4.31:1 on water -- Signal -81 to -90 dBm */
+  --color-signal-3: #653784; /* 8.63:1 on white, 6.11:1 on water -- Signal -71 to -80 dBm */
+  --color-signal-4: #4f1f6c; /* 12.03:1 on white, 8.52:1 on water -- Signal -61 to -70 dBm */
+  --color-signal-5: #390454; /* 15.92:1 on white, 11.26:1 on water -- Signal strongest, -60 dBm or stronger */
+
+  /* ---------------------------------------------------------------------
+   * Phase 10 cluster mark sizes (10-UI-SPEC § New tokens). No colour, spacing
+   * or type token is added; each value's derivation is recorded beside it.
+   * ------------------------------------------------------------------ */
+
+  /* count 2-9 (1 mono cell, 7.83 px). Disc 18 px; chord at the text's half-height (+-4.9 px) 15.1 px; 3.6 px clear each side. */
+  --map-cluster-d-s: 32px;
+  /* count 10-99 (2 cells, 15.66 px). Disc 22 px; chord 19.7 px; 2.0 px clear each side. */
+  --map-cluster-d-m: 36px;
+  /* count 100-999 (3 cells, 23.49 px). Disc 30 px; chord 28.4 px; 2.4 px clear each side. Equals --touch-min today and is still its own token (the --table-row-h precedent). */
+  --map-cluster-d-l: 44px;
+  /* count 1,000-9,999 (5 cells, 39.15 px). Disc 46 px; chord at +-5.7 px (comma descender) 44.6 px; 2.7 px clear each side. */
+  --map-cluster-d-xl: 60px;
+  /* count 10,000 and above (99,999: 6 cells, 46.98 px). Disc 54 px; chord 52.8 px; 2.9 px clear each side. */
+  --map-cluster-d-xxl: 68px;
+  /* The lens ring. Twice --map-ring-w, so a cluster ring never reads as a lone interpolated ring. */
+  --map-cluster-ring-w: 4px;
+  /* The ink tier outline. Equals --map-ring-w, the D-206 dashed-ring weight it mirrors. */
+  --map-cluster-stroke-w: 2px;
+  /* Glyph badge: a 13 px mono cell (7.83 x 9.5 px for the exclamation mark) inside a 14 px content box with a 1 px surface border. */
+  --map-cluster-badge-d: 16px;
+  /* Circle radius for cluster marks, their ring, disc, stripes and badge. Map data marks only: the "nothing is fully rounded" rule governs UI chrome, and a cluster mark is a data mark like the circleMarker paths it summarises. */
+  --map-cluster-round: 50%;
+
+  /* ---------------------------------------------------------------------
+   * Phase 10.1 query view sizing (10.1-UI-SPEC § New sizing tokens). No colour,
+   * radius, spacing or type token is added; each value's derivation is recorded
+   * beside it.
+   * ------------------------------------------------------------------ */
+
+  /* The row connector word (`where` at Label 13/600, about 38px) plus slack, so where / and / or align in one column. */
+  --query-prefix-w: 48px;
+  /* Longest field label `Randomized MAC` / `Position tier` at Body 14 (about 105px) plus --space-sm padding each side and the native arrow (about 24px), plus font-fallback headroom. */
+  --query-field-w: 200px;
+  /* Longest operator label at Body 14 (about 110px) plus 16 padding plus 24 arrow, rounded up (the --table-col-security headroom precedent). */
+  --query-op-w: 168px;
+  /* The floor the value control may not shrink below on one line; it flexes above it. Equals --table-ssid-min today and is its own token (the --table-row-h precedent). */
+  --query-value-min: 200px;
+  /* Max height of the enum `is any of` checkbox list before it scrolls; the State vocabulary is far longer than one screen. */
+  --query-list-h: 320px;
+  /* A session name at Body 14 truncates with the full name in `title`; 160 keeps the default results table inside the 1,152px content width (R-10.1-4). */
+  --table-col-session: 160px;
+  /* 17 mono characters at 14px (about 143px) plus 2 x 16 cell padding plus --space-xs and caret (about 14px) = 189, rounded up. */
+  --table-col-bssid: 192px;
+  /* `interpolated ±16m` (Body word about 80px, space, mono figure about 34px) plus 32 padding plus caret, rounded up. */
+  --table-col-tier: 160px;
+  /* `2025-09-16 19:42` (16 mono characters, about 135px) plus 32 padding plus caret, rounded up. */
+  --table-col-time: 184px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 15 brand (15-UI-SPEC Brand tokens). Brand-only and never a data encoding:
+   * consumed by Wordmark.css alone, never aliased to or from --color-accent or any
+   * palette token. A census (tests/test_brand_census.py) pins where the Fix value may
+   * appear.
+   * ------------------------------------------------------------------ */
+
+  /* Brand ink from the brand file; distinct from --color-ink, which stays for every other element. */
+  --brand-ink: #0D0124;
+  /* The brand's Fix accent; one sighting point in the wordmark only. */
+  --brand-fix: #24CDE0;
+  /* Wordmark height below 640px; DEV-01 raised it from 24px to 32px. */
+  --brand-wordmark-h: 32px;
+  /* From 640px up; DEV-01 raised it from 28px to 40px. Its own token so a type-scale change cannot resize the logo. */
+  --brand-wordmark-h-wide: 40px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 17 session delete dialog sizing. One token, one job; never a gap.
+   * ------------------------------------------------------------------ */
+
+  /* Width of the native delete dialog. */
+  --dialog-w: 480px;
+  /* Max height of the dialog's scrolling lists (referenced reports and saved queries). */
+  --dialog-list-h: 160px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 20 comparison sizing (20-UI-SPEC New sizing token). A size only; no colour token.
+   * ------------------------------------------------------------------ */
+
+  /* Security change column (changed filter only): two chips + arrow + gap + direction word +
+     2x cell padding is about 381px, rounded to the 8-grid. UAT may tune only this token. */
+  --table-col-security-change: 384px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 19 comparison sizing (19-UI-SPEC New sizing tokens). Sizes, dashes and
+   * opacities only; no colour token. Status shows by shape, never hue (CMP-06).
+   * ------------------------------------------------------------------ */
+
+  /* One per-drive column in the comparison table. */
+  --table-col-drive: 48px;
+  /* Diameter of the map status badge plate; mirrored by BADGE_D in map/statusBadge.ts. */
+  --map-status-badge-d: 14px;
+  /* Plate border width. */
+  --map-status-plate-w: 1px;
+  /* Glyph stroke width. */
+  --map-status-glyph-w: 1.5px;
+  /* Stroke for drive tracks 5 to 8. */
+  --map-track-w-thin: 3px;
+  /* Drive 2: long dash. */
+  --map-track-dash-2: 12px 6px;
+  /* Drive 3: dots (round caps). */
+  --map-track-dash-3: 0.01px 8px;
+  /* Drive 4: dash-dot. */
+  --map-track-dash-4: 12px 5px 2px 5px;
+  /* Drive 5: short dash, thin. */
+  --map-track-dash-5: 6px 6px;
+  /* Drive 6: dash-dot-dot, thin. */
+  --map-track-dash-6: 14px 4px 2px 4px 2px 4px;
+  /* Drive 7: extra-long dash, thin. */
+  --map-track-dash-7: 20px 10px;
+  /* Drive 8: dash-dash-dot, thin. */
+  --map-track-dash-8: 8px 4px 8px 4px 2px 4px;
+  /* Opacity of every non-focused track while a drive is focused. */
+  --map-track-dim-opacity: 0.2;
+  /* Content that is being replaced but is still on screen (D-491). */
+  --stale-opacity: 0.6;
+  /* Opacity of the focused track. */
+  --map-track-focus-opacity: 1;
+  /* Height of the cluster change-count pill. */
+  --map-cluster-changes-h: 16px;
+
+  /* ---------------------------------------------------------------------
+   * Phase 24 collector columns (24-UI-SPEC New sizing tokens). Sizes only; no colour token.
+   * ------------------------------------------------------------------ */
+
+  /* The Collector column: G1-6 header `COLLECTOR` (11.52px mono uppercase, 71px measured) + 4 + caret ~10 + 2 x cell padding = ~115px, rounded to the 8-grid (D-745; was 112px for the old label). */
+  --table-col-collector: 120px;
+  /* The Kismet type column: the locked n/a cell at Body 14 (about 200px) + 2 x cell padding, about 232px, rounded to the 8-grid. */
+  --table-col-kismet-type: 240px;
+
+  /* ---------------------------------------------------------------------
+   * Collector field parity (Phase 25 UI-SPEC New sizing tokens). Sizes only; no colour,
+   * radius, type or spacing token.
+   * ------------------------------------------------------------------ */
+
+  /* The PMF column: `Capable, not required` at Body 14 (about 150px) + 2 x cell padding + caret (about 14px), about 196px, rounded to the 8-grid. */
+  --table-col-pmf: 200px;
+  /* The Mobile column: the n/a cell `n/a (not captured by airodump)` (about 200px) + 2 x cell padding, about 232px, rounded up. */
+  --table-col-mobile: 240px;
+  /* The Span column (query results): same widest value as Mobile. */
+  --table-col-span: 240px;
+}

@@ -1,0 +1,92 @@
+/*
+ * Skeleton -- UI-SPEC section "Loading States".
+ *
+ * The block height is the session card's real rendered height at laptop width:
+ * --space-md padding top and bottom, a 20px name, a 14px meta line, a badge row, the
+ * stat strip and the action row. Sized so the cards do not shift the page when they
+ * replace these.
+ */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.skeleton__block {
+  height: 248px;
+  border-radius: var(--radius-sm);
+
+  /*
+   * The shimmer: a --color-surface-sunken block with a lighter band travelling across
+   * it. The gradient is declared here rather than as a pseudo-element so the
+   * reduced-motion override below has exactly one declaration to turn off.
+   */
+  background-color: var(--color-surface-sunken);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-sunken) 0%,
+    var(--color-surface) 50%,
+    var(--color-surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/*
+ * The `rows` variant -- 06-UI-SPEC section A. Table rows, not cards.
+ *
+ * Geometry ONLY. The shimmer, its gradient and the prefers-reduced-motion override
+ * below are inherited from .skeleton__block unchanged: one animation, one
+ * reduced-motion gate. A second keyframes block here would mean that gate -- which
+ * names one animation by name -- silently stopped covering this variant.
+ *
+ * The at-rule keyword is deliberately NOT written in this paragraph. The test and the
+ * plan criterion enforcing "no second animation" both COUNT that keyword in this file,
+ * and the first draft of this comment contained it and reddened the test -- the
+ * measured failure mode `ErrorPanel.tsx` and `api/client.ts` already carry a note
+ * about: a rule's own explanation must not trip the check enforcing it.
+ *
+ * The height is --table-row-h and never a literal. tokens.css's own comment on that
+ * token says it deliberately equals --control-h today while staying separate, because
+ * one token doing two jobs is how a density change goes unnoticed; a `40px` here would
+ * be a third, invisible copy of the same number.
+ *
+ * The container gap drops from --space-lg to --space-xs. 24px between 40px blocks would
+ * draw a column of ten cards, not a table, and this component exists to stand in for
+ * the shape that is coming. NOT CLOSED HERE: 40 + 4 is not the real row pitch either --
+ * the table body's separator does not exist yet -- so this stack is row-SHAPED rather
+ * than jump-exact. Matching the pitch belongs to the plan that builds the table body,
+ * against the border it declares.
+ */
+.skeleton--rows {
+  gap: var(--space-xs);
+}
+
+.skeleton--rows .skeleton__block {
+  height: var(--table-row-h);
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/*
+ * Reduced motion: the block stays, the movement goes. A static sunken block still
+ * communicates "content is coming here" -- the shimmer was never the carrier of that
+ * fact, only its decoration -- so nothing is lost by removing it, which is the test
+ * for whether an animation may be disabled outright rather than replaced.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton__block {
+    animation: none;
+    background-image: none;
+  }
+}

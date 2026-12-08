@@ -1,0 +1,24 @@
+/* Security change mark. TOKENS ONLY. Direction is plain ink text. */
+.security-change {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.security-change__run {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.security-change__connector {
+  color: var(--color-ink-muted);
+}
+
+.security-change__direction {
+  color: inherit;
+}
+
+.security-change__glyph {
+  font-weight: var(--weight-semibold);
+}

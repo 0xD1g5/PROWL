@@ -1,0 +1,625 @@
+/*
+ * NetworkTable -- the composed networks route: the four regions' rhythm, the table
+ * panel, the sticky sunken header, the row rule, and the four cell classes
+ * `table/columns.tsx` names but deliberately does not declare.
+ *
+ * Tokens only: a literal colour, size, radius or spacing value here would be a contract
+ * violation (see src/styles/tokens.css). The 1px hairline is the repo's existing border
+ * idiom (SessionCard.css, Pager.css) and is the one exception, exactly as they write it.
+ *
+ * ===========================================================================
+ * NO ZEBRA STRIPING AND NO ROW HOVER WASH. THIS IS A MEASURED CONTRACT, NOT A
+ * STYLE PREFERENCE, AND IT IS THE MOST LOAD-BEARING COLOUR FACT IN THIS PHASE.
+ *
+ * `UnknownValue` renders at Body size (--text-body / --weight-normal) in FIVE of this
+ * table's six columns, and --color-ink-subtle measures:
+ *
+ *     4.39:1  on --color-surface-sunken   <-- BELOW the 4.5:1 AA floor for body text
+ *     4.83:1  on --color-surface          <-- clears
+ *
+ * Alternating a sunken background onto every other row would therefore push every
+ * unknown in half the table below AA outright. Phase 5 could only satisfy this
+ * constraint with a large-text exemption (Display-size stat values at weight 600); this
+ * table has NO such exemption available. Row separation is carried by a 1px
+ * --color-border bottom rule instead, which costs nothing and fails nobody.
+ *
+ * The same figure forbids a row hover wash, and there is nothing for one to advertise:
+ * rows are not interactive in Phase 6 -- row expansion is Phase 7, which inherits the
+ * obligation to MEASURE its hover and selected washes against this same 4.39 before
+ * choosing them. The accent TINT token has already been measured for that purpose and
+ * FAILS at 4.32:1.
+ *
+ * AMENDED BY PHASE 07 (A-07-1, A-07-2, D-117): rows are now clickable, and a data row
+ * takes --color-bg on hover, the one background measured to clear: --color-ink-subtle on
+ * --color-bg is 4.55:1. Nothing else may be substituted without a new measurement. The
+ * detail row never hovers. The selected-row wash is RETIRED: an open row is marked by
+ * the rotated chevron and a 2px --color-accent left rule on its detail cell, with no
+ * background wash. Zebra striping stays forbidden.
+ *
+ * The sunken surface appears in exactly one place below: the header row, whose text is
+ * Label weight at --color-ink (16.12:1) or --color-ink-muted (6.87:1) and which carries
+ * no unknown of any kind.
+ * ===========================================================================
+ *
+ * MOTION: none is declared here except the opacity treatment inherited verbatim from
+ * SessionList.css for a page in flight, with its prefers-reduced-motion opt-out. No row
+ * enter or exit, no sort re-order effect, no shadow that appears under the sticky header
+ * on scroll (its inset rule is static, present at rest -- A-11-2),
+ * no spinner in the table. A 3,706-row table that moves on sort feels slower than it is,
+ * and TBL-06's criterion is the ABSENCE of perceptible lag.
+ *
+ * Phase 07 adds no motion: rows open and close instantly, the chevron rotates
+ * instantly, and the hover wash appears instantly.
+ */
+
+.network-table {
+  display: flex;
+  flex-direction: column;
+  /* UI-SPEC's Page Layout: --space-lg between the four regions. */
+  gap: var(--space-lg);
+  /* The back link is a button-shaped element in a column of full-width panels, so it
+     sits at its own intrinsic width rather than stretching across the page. */
+  align-items: flex-start;
+}
+
+/* D-185 / A-07.4-3: `← Back to sessions` and `View PQC posture`, side by side, wrapping
+   on a narrow column. */
+.network-table__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+/* D-750 (D-768): the toolbar link buttons draw bare at rest and underline on hover and focus,
+   like the route map's. The bordered .btn geometry itself is Button.css's. */
+.network-table__links a.btn {
+  text-decoration: none;
+}
+
+.network-table__links a.btn:hover,
+.network-table__links a.btn:focus-visible {
+  text-decoration: underline;
+}
+
+.network-table > .filter-bar,
+.network-table > .network-table__panel,
+.network-table > .pager,
+.network-table > .network-table__refused,
+.network-table > .refusal-transport,
+.network-table > .error-panel {
+  /* Every region below the header spans the column the shell gives us. */
+  align-self: stretch;
+}
+
+/*
+ * A refused read -- UI-SPEC sections E and F. The server's panel, then this view's own
+ * paragraph where there is one, then the single affordance that can change the outcome.
+ * Left-aligned rather than centred: unlike the zero surfaces this is prose to be read,
+ * and the panel above it is already left-aligned.
+ */
+.network-table__refused {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-items: flex-start;
+}
+
+/*
+ * Section F's blast-radius paragraph. Body type at --color-ink-muted (6.87:1 on
+ * --color-surface), so it reads as this view's own note BENEATH the server's sentence
+ * rather than competing with it. It adds to that sentence and never replaces it.
+ */
+.network-table__blast {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+/*
+ * The two zero surfaces (sections C and D) take the table panel's own chrome, so the
+ * absence sits exactly where the table was instead of leaving a hole in the layout.
+ * EmptyState owns everything inside: the centring, the 480px measure, the --space-2xl
+ * padding and the one button. NO danger tint and NO border change -- neither of these is
+ * an error, and giving them an error's chrome is the confusion section C forbids by name.
+ */
+.network-table__zero {
+  background: var(--color-surface);
+}
+
+/* --------------------------------------------------------------- view header */
+
+.network-table__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.network-table__heading {
+  margin: 0;
+  font-size: var(--text-head);
+  line-height: var(--lh-head);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.network-table__subline {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+/*
+ * 07.3 D-178 / A-07.3-7: the track-state heading line reuses the subline's paint. A
+ * near-boundary entry takes the warning tone (the same uncertainty, the same tone as the
+ * State cell's uncertain value). Each entry is nowrap so a name like New Hampshire never
+ * splits; the line still wraps BETWEEN entries. Tokens only.
+ */
+.network-table__states-near {
+  color: var(--color-warning);
+}
+
+.network-table__states [data-code] {
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- table panel */
+
+.network-table__panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  /* The sticky header must not paint outside the panel's rounded corner. */
+  overflow: hidden;
+  /* 29-REVIEW WR-01: the sticky header (2), its corner (3) and the pinned column (1)
+     layer inside the panel only, so every popover outside it (ColumnPicker, ValueAnyOf,
+     ScopePicker) paints above the whole table. */
+  isolation: isolate;
+}
+
+/*
+ * The scroll region. At narrow widths the table SCROLLS; it never collapses into cards
+ * -- a card per network would destroy the column-wise comparison that is the entire
+ * point of a 3,706-row table. The element carries tabindex="0" in the markup because a
+ * scrollable region unreachable by keyboard is unusable by keyboard.
+ */
+.network-table__scroll {
+  overflow-x: auto;
+  /* 07.1-UI-SPEC § The CSS contract: the scroll region becomes an inline-size query
+   * container, so the detail region's pinned fact strip can cap itself to `100cqi` (the
+   * VISIBLE width). The region's width already comes from its parent (a block box at
+   * 100%), never from its content, so inline-size containment changes no layout. */
+  container-type: inline-size;
+}
+
+/*
+ * ONE focus-ring declaration for both of this view's own tab stops -- the scroll region
+ * and the six header buttons. The ring is the repo-wide idiom (a 2px accent outline on
+ * :focus-visible) and it is declared once here rather than twice, because the accent is
+ * a COUNTED budget in this phase and because two copies of one ring is two places it can
+ * drift. The offset is negative so the ring sits inside the panel's rounded edge instead
+ * of being clipped by it.
+ */
+.network-table__scroll:focus-visible,
+.network-table__sort:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: calc(-1 * var(--space-xs));
+}
+
+.network-table__grid {
+  width: 100%;
+  /* A-07-9: the associated-clients sub-table needs 712px. Under the fixed layout the
+     detail cell is exactly as wide as this table, which 06.1's hidden columns can make
+     narrower than that; the existing scroll region scrolls it instead. */
+  min-width: var(--table-min-w);
+  /* Fixed layout is what makes the column widths declared on <col> real, and it stops
+     the browser re-measuring 50 rows of content on every render. */
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+}
+
+/* ------------------------------------------------------------- header row */
+
+.network-table__th {
+  height: var(--table-head-h);
+  padding: 0;
+  background: var(--color-surface-sunken);
+  /* A STATIC rule, present at rest, never added on scroll or animated (A-11-2): an inset
+     shadow because a collapsed border halves into the cell (43.5 px buttons) and does not
+     travel with a sticky cell (D-302, R-11-11). See MOTION above. */
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--color-border);
+  position: sticky;
+  top: 0;
+  /* Above the pinned body cells (z-index 1) so a row scrolling up under the header goes
+     beneath it; the corner cell below sits above both. */
+  z-index: 2;
+}
+
+/* D-694 / D-727: the header's first cell is pinned top AND left, above the pinned body
+   column and the header row. It is selected inside thead (the full-width detail row lives
+   in tbody), never by :first-child on a body cell. The right edge is an inset hairline,
+   not a drop shadow (G1-4). */
+.network-table__grid > thead > tr > .network-table__th:first-child {
+  left: 0;
+  z-index: 3;
+  /* D-746: no vertical hairline; the artboards draw no column rule. */
+  box-shadow: inset 0 -1px 0 var(--color-border);
+}
+
+.network-table__th--right .network-table__sort {
+  /* The two numeric columns' headers align with their figures, so the caret sits
+     against the column it orders. */
+  justify-content: flex-end;
+}
+
+/* The sort control fills the cell, so the whole 44px header is the hit area. */
+.network-table__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--space-md);
+  background: none;
+  border: 0;
+  font: inherit;
+  /* G1-6: table headers are mono uppercase at the eyebrow size with table-head tracking. */
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-table-head);
+  text-transform: uppercase;
+  /* Unsorted: muted, 6.87:1 on the sunken surface. */
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  text-align: inherit;
+}
+
+/*
+ * 07.3 E-07.3-1: the State column is the only one padded inline at --space-sm. It is
+ * fixed at 96px, and the locked literal `outside US` (70.5px) would truncate in the
+ * 64px content box the inherited --space-md sides leave; at --space-sm it gets 80px.
+ */
+.network-table__th--state .network-table__sort {
+  padding-inline: var(--space-sm);
+}
+
+.network-table__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.network-table__caret {
+  flex: none;
+}
+
+/*
+ * The hint caret is present in the markup and INVISIBLE until the header is hovered or
+ * focused, so revealing it costs no layout shift. Eight persistent carets would turn
+ * the header into noise and compete with the one caret that means something.
+ */
+.network-table__caret--hint {
+  opacity: 0;
+  color: var(--color-ink-subtle);
+}
+
+.network-table__sort:hover .network-table__caret--hint,
+.network-table__sort:focus-visible .network-table__caret--hint {
+  opacity: 1;
+}
+
+/* The sorted column: full-strength label, and the caret is one of only TWO Phase-6
+   accent uses tokens.css reserves. The glyph is aria-hidden in the markup; aria-sort on
+   the <th> is what carries the fact. */
+.network-table__th[aria-sort="ascending"] .network-table__sort,
+.network-table__th[aria-sort="descending"] .network-table__sort {
+  color: var(--color-ink);
+}
+
+.network-table__caret--on {
+  /* G1-10: accent as text on the sunken header is the text variant, one of the seven
+     reserved accent uses (D-677). */
+  color: var(--color-text-accent);
+}
+
+/* ------------------------------------------------------------------- rows */
+
+.network-table__row {
+  height: var(--table-row-h);
+  /* D-110: the whole row is a pointer target routed to the row's toggle. */
+  cursor: pointer;
+}
+
+/* A-07-1: the hover wash, data rows only (the detail row carries another class). */
+.network-table__row:hover > th,
+.network-table__row:hover > td {
+  background: var(--color-bg);
+}
+
+/* An open row and its detail read as one unit: the data row's rule gives way to the
+   detail cell's. */
+.network-table__row[data-open] > th,
+.network-table__row[data-open] > td {
+  border-bottom-color: transparent;
+}
+
+/* The row header's content as a flex row: button, then the SSID. On this wrapper, never
+   on the <th> itself, which would leave table-cell layout. `min-width: 0` lets the SSID
+   ellipsis keep working inside the flex child. */
+.network-table__rowhead-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+/* D-747: the SSID cell's own 200px floor (SsidCell.css) is a floor for the COLUMN, which
+   the <col> width and the scroll region already hold; inside the pinned cell it must be
+   free to shrink so the name ends in an ellipsis rather than being clipped at the edge. */
+.network-table__rowhead-inner > .ssid-cell {
+  min-width: 0;
+}
+
+/*
+ * The disclosure button: 44 wide x 40 tall, flush with the cell's left edge through
+ * negative margins equal to the cell padding. 4px under --touch-min in height because
+ * --table-row-h is a Phase 6 density token; the whole row is also a pointer target.
+ * The ring offset lives on the `:focus-visible` rule below, not here: a plain class
+ * selector ties global.css's `:focus-visible` on specificity and loses on bundle order
+ * (F-UAT7-1). It is a literal -2px because --space-xs is 4px (the sort headers' inset
+ * is -4px); -2px keeps the global ring inside the cell's overflow clip.
+ */
+.network-table__expand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--table-row-h);
+  margin: calc(-1 * var(--space-sm)) 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-md));
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.network-table__expand:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The chevron: Heading size for the glyph only, weight 400, muted at rest and when
+   open. It never takes the accent. */
+.network-table__chevron {
+  display: inline-block;
+  font-size: var(--text-head);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  color: var(--color-ink-muted);
+}
+
+/* Open: rotated to point down, instantly. */
+.network-table__expand[aria-expanded="true"] .network-table__chevron {
+  transform: rotate(90deg);
+}
+
+/*
+ * D-117: the open detail region. A 2px --color-accent left rule and NO wash; the rule is
+ * the accent's one per-open-row use (A-07-4), so rules equal open buttons. The cell
+ * wraps and does not clip, unlike every data cell above.
+ */
+.network-table__detail-row > td {
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-border);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  cursor: auto;
+}
+
+.network-table__td,
+.network-table__rowhead {
+  padding: var(--space-sm) var(--space-md);
+  /* Row separation, carried by a rule rather than by a background (see the header
+     comment). The surface stays --color-surface on every row without exception. */
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 07.3 E-07.3-1: the State cell's 8px sides (see the header rule above). Declared after
+   the general cell rule so it wins at equal specificity. */
+.network-table__td--state {
+  padding-inline: var(--space-sm);
+}
+
+.network-table__td--right,
+.network-table__rowhead--right {
+  text-align: right;
+}
+
+.network-table__rowhead {
+  /* <th scope="row"> at weight 400 so the SSID reads as CONTENT and not as a heading.
+     A legitimate Body pairing, not an override of the type scale. */
+  font-weight: var(--weight-normal);
+  text-align: left;
+}
+
+/*
+ * D-694 / D-727: the pinned first column. Selected by the shared .network-table__rowhead
+ * class (NetworkTable, QueryResults, CompareTable, ReportQueryTable), never by :first-child,
+ * so the full-width detail row's cell is never pinned. The edges are inset box-shadow
+ * hairlines, not drop shadows (G1-4): a collapsed border does not travel with a sticky
+ * cell, so the row rule is drawn here too.
+ */
+.network-table__rowhead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-surface);
+  border-bottom: 0;
+  /* D-746: only the row rule, no vertical hairline. D-747: clipped text ends in an
+     ellipsis; the full name stays in the title attribute. */
+  box-shadow: inset 0 -1px 0 var(--color-border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.network-table__row[data-open] > .network-table__rowhead {
+  box-shadow: none;
+}
+
+/*
+ * A page in flight: the outgoing rows stay MOUNTED at reduced opacity rather than being
+ * replaced. Copied from SessionList.css's stale-card treatment, including the opt-out,
+ * because a second copy of one technique is how the two drift.
+ */
+.network-table__body--stale {
+  opacity: 0.6;
+  transition: opacity 120ms ease-out;
+}
+
+/*
+ * D-310 / R-11-15 (UI-SPEC § 6.5; 11-REVIEW WR-01): a click on a SUPERSEDED row
+ * (placeholder data from the previous key) does nothing, so say so at the pointer. Scoped
+ * to `--superseded` (isPlaceholderData), not `--stale` (isFetching): a same-page refetch
+ * keeps real rows whose clicks still work, and must not show this cursor.
+ */
+.network-table__body--superseded {
+  cursor: progress;
+}
+
+/* The row's and the expand button's own `cursor: pointer` would otherwise win over the
+   inherited body cursor, so the cue would never show over a row. */
+.network-table__body--superseded .network-table__row {
+  cursor: progress;
+}
+
+.network-table__body--superseded .network-table__expand {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-table__body--stale {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------- the four cell classes
+ * Named by table/columns.tsx and declared HERE: jsdom loads no stylesheet, so the class
+ * name is what a test can see and the declarations are what a browser can.
+ */
+
+.network-cell {
+  /* The shared floor: a cell's content never widens the column it sits in. */
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/*
+ * The two numeric columns. --font-mono is RESERVED for figures the operator COMPARES,
+ * which is exactly what a column of channels and a column of dBm are; tabular-nums is
+ * what stops a figure shuffling sideways as the page changes.
+ */
+.network-cell--num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.network-cell--vendor {
+  /* Capture-authored text, truncated with an ellipsis; the full value travels in the
+     title attribute the column sets. */
+  font-family: var(--font-sans);
+}
+
+.network-cell--band {
+  font-family: var(--font-sans);
+}
+
+/*
+ * 24 (D-581): the Kismet type cell on an airodump row. A fact about the collector, not an
+ * unknown value, so it is muted upright text and never the dimmed dash.
+ */
+.network-cell--not-captured {
+  font-family: var(--font-sans);
+  font-style: normal;
+  color: var(--color-ink-muted);
+}
+
+/* --------------------------------------------------------- sort disclosure */
+
+/*
+ * 06.1 D-95/D-109: the line under the table that states a sort no header can show. The
+ * panel's last child, in the register of the filter bar's `Filtered by:` line -- a fact
+ * to notice, not an alarm, so no accent: the direction is written out as a word. The top
+ * rule is the same rule that separates table rows; no radius, because it sits inside the
+ * panel's own rounded corner.
+ */
+.network-table__sort-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.network-table__sort-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+/* -------------------------------------------------------------- responsive */
+
+@media (max-width: 639px) {
+  .network-table {
+    gap: var(--space-md);
+  }
+
+  /* UI-SPEC § Responsive: the sentence takes its own row, the buttons wrap below it. */
+  .network-table__sort-text {
+    flex-basis: 100%;
+  }
+}
+
+/*
+ * D-300 / R-11-5 / A-11-1: the sticky header only engages inside a BOUNDED scroller, and the
+ * base region has no height bound, so the header never stuck. The modifier bounds it to the
+ * viewport less a reserve for the pager below (--touch-min plus four --space-md, about 108 px)
+ * so the pager stays in view. Only at >= 640 px wide AND >= 480 px tall: below either the page
+ * scrolls as one surface, because a nested scroller on a phone or a short window traps the
+ * scroll (Pitfalls 8 and 9). No min-height and no overscroll-behavior: scroll chaining to the
+ * page at the region's ends is the wanted behaviour. The report run view never takes the
+ * modifier (its sections must not become nested scrollers).
+ *
+ * `position: relative` (11-12, measured in Chrome): without it the rows' absolutely positioned
+ * `.visually-hidden` spans take an ancestor outside the scroller as their containing block,
+ * escape its clip and stretch the PAGE, which then scrolls blank space below the pager.
+ */
+@media (min-width: 640px) and (min-height: 480px) {
+  .network-table__scroll--sticky {
+    position: relative;
+    max-height: calc(100dvh - var(--touch-min) - 4 * var(--space-md));
+    overflow: auto;
+  }
+}

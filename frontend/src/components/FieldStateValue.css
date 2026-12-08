@@ -1,0 +1,15 @@
+/*
+ * FieldStateValue -- the fact variant's dash-plus-cause layout (UI-SPEC Component 1).
+ * Inherited tokens only: a --space-xs gap and --color-ink-muted (9.01:1 on surface in light, 7.37:1 in dark) for the cause.
+ * No hue: the three states are told apart by words and the dash shape.
+ */
+
+.field-state-value__fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.field-state-value__cause {
+  color: var(--color-ink-muted);
+}

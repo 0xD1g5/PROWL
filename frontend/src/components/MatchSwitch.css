@@ -1,0 +1,56 @@
+/*
+ * MatchSwitch -- declarations copied from .route-map__lens-group / .route-map__lens-btn
+ * (RouteMap.css) under new class names (A-10.1-8). Phase 11 may unify the two; the map
+ * stylesheet is not touched. Pressed is INK fill with surface text. All values are tokens.
+ */
+
+.match-switch {
+  display: inline-flex;
+}
+
+.match-switch__btn {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 0 var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+  border: 1px solid var(--color-border-strong);
+  /* D-732: the inner joins of a segmented control stay square; only the outer corners round. */
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.match-switch__btn + .match-switch__btn {
+  margin-inline-start: -1px;
+}
+
+.match-switch__btn:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+
+.match-switch__btn:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+.match-switch__btn:hover:not([aria-pressed="true"]) {
+  background: var(--color-surface-sunken);
+}
+
+.match-switch__btn[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
+  position: relative;
+  z-index: 1;
+}
+
+.match-switch__btn:focus-visible {
+  position: relative;
+  z-index: 2;
+}

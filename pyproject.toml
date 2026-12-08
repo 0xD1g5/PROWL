@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prowl"
+version = "0.1.0"
+requires-python = ">=3.11"
+# The GPLv3+ trove classifier, not a PEP 639 licence string, so the setuptools floor does not move.
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+]
+dependencies = [
+    "fastapi>=0.141,<0.142",
+    # Capped below 2.1 on AGE, not on an incompatibility: 2.1.1 was published two days
+    # before this phase's research ran, and 2.0.54 already ships cp314 wheels, so 3.14 is
+    # covered. Do not read this ceiling as a claim that 2.1 is broken here — 2.1's
+    # documented behaviour changes were reviewed and are individually benign for this
+    # project, and SQLite's driver and transaction mode were not changed in 2.1. Raising
+    # the ceiling once the 2.1 line has settled is a one-line change.
+    "sqlalchemy>=2.0.54,<2.1",
+    "pydantic>=2.13,<3",
+    "python-multipart>=0.0.20,<0.1",
+    # Runtime, not dev: `prowl serve` (API-09) imports uvicorn and calls uvicorn.run(),
+    # so an install without it has a subcommand that cannot start. It was a dev extra
+    # only while the app had to be run by hand.
+    "uvicorn>=0.54,<0.55",
+]
+
+[project.optional-dependencies]
+# httpx is dev-only: it is what fastapi.testclient imports.
+dev = ["pytest>=9.1,<10", "ruff>=0.16,<0.17", "httpx>=0.28,<1"]
+
+[project.scripts]
+prowl = "cli:main"
+
+[tool.setuptools]
+packages = ["engine", "backend"]
+py-modules = ["cli", "prowl_guards", "prowl_beacons", "prowl_collectors"]
+
+[tool.setuptools.package-data]
+engine = ["schema.sql", "data/manuf"]
+backend = ["data/us_states_500k.geojson.gz", "data/us_states_500k.manifest.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+force-exclude = true
+extend-exclude = ["engine/ingest.py", "engine/interpolate.py", "engine/oui.py"]

@@ -1,0 +1,417 @@
+/*
+ * The expanded row's content: fact strip, associated-clients sub-table, probe list and
+ * the `rand` tag (07-UI-SPEC § 14, § 15).
+ *
+ * TOKENS ONLY. Every size, colour, radius and gap below is a `var(--x)` declared in
+ * `styles/tokens.css`; `NetworkDetail.test.tsx`'s census proves each name resolves,
+ * because `vite build` does not (a typo'd custom property builds clean).
+ *
+ * No accent anywhere in this file. The one Phase 7 accent use -- the 2px left rule on an
+ * open detail region -- belongs to the route's detail cell (07-08), not to this content.
+ * No hover and no transition: the region is not interactive and nothing animates.
+ *
+ * The sunken surface is deliberately absent. `UnknownValue` renders here at Body size,
+ * and `--color-ink-subtle` on the sunken surface measures 4.39:1, below the 4.5:1 body
+ * floor -- so the sub-table header sits on the plain surface, unlike the main table's.
+ */
+
+.network-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* ---- 14. The fact strip ---------------------------------------------------------- */
+
+.network-detail__facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+  row-gap: var(--space-sm);
+  margin: 0;
+}
+
+.network-detail__facts dt {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.network-detail__facts dd {
+  margin: var(--space-xs) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+}
+
+.network-detail__reason {
+  display: block;
+  color: var(--color-ink-muted);
+}
+
+/* The identifier and its tag sit on one line; the tag never wraps away from it. */
+.network-detail__id {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+
+/* ---- 07.1 Uptime and the pinned fact strip (07.1-UI-SPEC § Responsive) ---- */
+
+/*
+ * Every direct child of the detail group EXCEPT the clients sub-table is pinned to the
+ * visible scrollport and capped to its width: the fact strip, the zero-clients block, the
+ * "no record" line, the skeleton, and an inline refusal with its recovery line. The
+ * sub-table keeps scrolling with the table, as 07 specifies. The `cqi` unit resolves against
+ * `.network-table__scroll` (an inline-size container, routes/NetworkTable.css).
+ *
+ * The rule applies at EVERY width (R-07.1-3), not only below 640px: at 768px the 840px
+ * table still overflows a ~718px scroll region and Uptime would sit off-screen. It is
+ * inert wherever the table does not overflow (the cap does not bind and sticky never
+ * engages). `--space-xs` stands in for the 2px accent rule on the cell, rounded up, so
+ * the cap can only under-reach the edge, never over-reach it. No new token.
+ */
+.network-detail > :not(table) {
+  position: sticky;
+  left: var(--space-md);
+  max-width: calc(100cqi - 2 * var(--space-md) - var(--space-xs));
+}
+
+/* A fact may be narrower than its content's single-line width; its value wraps. */
+.network-detail__facts > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/*
+ * D-769 (S2-D05): the Location tier item carries the device's cross-check sentence, whose
+ * one-line width (531 px) used to set the item's width and wrap Uptime to a second row. The
+ * artboards keep all five facts on row 1 with the sentence on its own line below the value.
+ * A zero flex basis takes the item out of the line-break sum and lets it take the leftover
+ * width, so the sentence wraps inside it and Uptime stays at the end of row 1. The min-content
+ * floor keeps it legible where the strip itself wraps (phone).
+ */
+.network-detail__facts > div:has(.tier-line__basis) {
+  flex: 1 1 0;
+  min-width: min-content;
+}
+
+/* D-770: the closing value of the cross-check sentence stays with the word before it.
+   29-REVIEW WR-03: every figure in it keeps its number with its unit ("15 m", "30 s"). */
+.network-detail__basis-tail,
+.network-detail__basis-figure {
+  white-space: nowrap;
+}
+
+/* `~363d at capture` never splits; the basis after it wraps normally at spaces. */
+.network-detail__uptime-when {
+  white-space: nowrap;
+}
+
+/* ---- Phase 07.2 Post-quantum section (D-163) ------------------------------------- */
+
+/*
+ * A direct non-table child of `.network-detail`, so the 07.1 pinning rule above already
+ * pins and caps it; no geometry is repeated here. The fact list reuses
+ * `.network-detail__facts` (the strip's own gaps). Tokens only.
+ */
+
+/* UI-SPEC § Spacing: "section title -> lead line -> fact list -> notes", --space-sm. */
+.network-detail__pqc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* UI-SPEC § Spacing: the gap alone spaces the title (it is 0 0 --space-sm elsewhere). */
+.network-detail__pqc > .network-detail__caption-line {
+  margin: 0;
+}
+
+/* N-09 / D-772: inline flow, as the S2 artboard draws it: the chip, then the basis sentence, whose
+   second line starts under the chip. A flex row kept the sentence one whole item that wrapped
+   under the chip's line. UI-SPEC § Spacing "chip to basis sentence", --space-sm, is the chip's
+   inline-end margin (the amended 07.2 pin). */
+.network-detail__pqc-lead {
+  margin: 0;
+}
+
+.network-detail__pqc-lead > .pqc-chip {
+  margin-inline-end: var(--space-sm);
+}
+
+/* UI-SPEC § Spacing: "between note paragraphs", --space-xs. */
+.network-detail__pqc-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/*
+ * D-748 (S2-D04): the artboard stacks the five facts one label/value per line, label column
+ * aligned and value column aligned. Scoped to the section's own list (the modifier class
+ * the markup already carries), so the strip above stays a horizontal flex row. Each Fact
+ * wrapper adds no box, so its dt and dd are the grid items.
+ */
+.network-detail__facts.network-detail__pqc-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-md);
+  row-gap: var(--space-xs);
+}
+
+.network-detail__facts.network-detail__pqc-facts > div {
+  display: contents;
+}
+
+.network-detail__facts.network-detail__pqc-facts dd {
+  margin: 0;
+}
+
+/* UI-SPEC § Spacing: list items wrap only at the ` · ` separators, never inside one. */
+.network-detail__pqc-item {
+  white-space: nowrap;
+}
+
+/* ---- 15. The associated-clients sub-table ---------------------------------------- */
+
+/* S2 / G1-6: section titles are mono uppercase eyebrows, like the table headers. */
+.network-detail__caption-line,
+.network-detail__clients caption {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tracking-table-head);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  text-align: left;
+}
+
+.network-detail__caption-line {
+  margin: 0 0 var(--space-sm);
+}
+
+.network-detail__clients {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.network-detail__clients caption {
+  caption-side: top;
+  padding-bottom: var(--space-sm);
+}
+
+.network-detail__col-mac {
+  width: var(--detail-col-mac);
+}
+
+.network-detail__col-vendor {
+  width: var(--table-col-vendor);
+}
+
+.network-detail__col-power {
+  width: var(--table-col-power);
+}
+
+.network-detail__col-mobile {
+  width: var(--table-col-vendor);
+}
+
+/* The Probed SSIDs column has no width: it takes the remainder under fixed layout. */
+
+.network-detail__clients th {
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tracking-table-head);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  text-align: left;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.network-detail__clients td {
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.network-detail__clients tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.network-detail__clients .network-detail__power {
+  text-align: right;
+}
+
+.network-detail__clients .network-detail__vendor {
+  white-space: nowrap;
+}
+
+/*
+ * `rand` -- SsidCell's `self` tag colours and radius. D-305 / A-11-6: the padding is
+ * inline-only and the line height is the body's (13 x 1.5 = 19.5px, inside the 21px body
+ * line box), so a tagged client row can no longer stand taller than an untagged one.
+ */
+.network-detail__tag {
+  flex: none;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+  white-space: nowrap;
+
+  background: var(--color-neutral-tint);
+  color: var(--color-neutral);
+}
+
+.network-detail__muted {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+/* One probed SSID per line. `pre-wrap` keeps leading/trailing spaces visible, and
+ * `anywhere` lets a 32-character unbroken name wrap. No truncation and no cap (D-120). */
+.probe-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.probe-list li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 11 D-304. Clients as stacked blocks below 640px (11-UI-SPEC § 6.1) ------------ */
+
+/*
+ * The term that labels a value inside a stacked block. It repeats the column header and is
+ * aria-hidden in the markup; at 640px and wider the sub-table renders exactly as 07 drew it.
+ */
+.network-detail__term {
+  display: none;
+}
+
+/*
+ * ONE DOM restyled: below 640px each client row is a block holding the same facts in the
+ * same order (MAC with its tags, Vendor, Power, Probed SSIDs), so `Probed SSIDs` is never
+ * parked off screen inside a sideways scroller. `display: block` can drop the implicit
+ * table semantics, so the markup carries explicit table roles at every width. The block
+ * list is pinned and capped to the visible scrollport with the 07.1 rule's own geometry
+ * (`.network-detail > :not(table)` skips it because it is still a <table> element).
+ */
+@media (max-width: 639px) {
+  .network-detail__clients,
+  .network-detail__clients tbody,
+  .network-detail__clients tr,
+  .network-detail__clients td {
+    display: block;
+  }
+
+  .network-detail__clients {
+    position: sticky;
+    left: var(--space-md);
+    max-width: calc(100cqi - 2 * var(--space-md) - var(--space-xs));
+  }
+
+  /* The caption stays the block list's heading. */
+  .network-detail__clients caption {
+    display: block;
+  }
+
+  /* Clip-hidden, not removed: the column headers still name each cell (the
+   * `.visually-hidden` declarations from styles/global.css). */
+  .network-detail__clients thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .network-detail__clients tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .network-detail__clients tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  /* The row carries the rule now; the cells sit flush inside the block. */
+  .network-detail__clients td {
+    padding: 0;
+    border-bottom: none;
+    overflow: visible;
+  }
+
+  /* Term and value on one line; the value wraps under itself. */
+  .network-detail__clients td.network-detail__vendor,
+  .network-detail__clients td.network-detail__power,
+  .network-detail__clients td.network-detail__mobile,
+  .network-detail__clients td.network-detail__probes {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    white-space: normal;
+    text-align: left;
+  }
+
+  .network-detail__term {
+    display: block;
+    flex: none;
+    min-width: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-label);
+    color: var(--color-ink-muted);
+  }
+
+  .network-detail__clients td > :not(.network-detail__term) {
+    min-width: 0;
+  }
+
+  /* SSIDs are the one value that may hold an unbroken 32-character run. */
+  .network-detail__clients td.network-detail__probes > :not(.network-detail__term) {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---- Phase 25 collector-fields row (UI-SPEC 2c, D-630) ---------------------------- */
+
+/* PMF and Mobile sit in a second row under the untouched five-fact strip. */
+.network-detail__collector-facts {
+  margin-top: var(--space-sm);
+}

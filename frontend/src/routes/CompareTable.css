@@ -1,0 +1,99 @@
+/*
+ * CompareTable: the page frame around the network table's own grid classes (NetworkTable.css
+ * supplies the panel, the sticky head, the rows and the detail row). Tokens only.
+ */
+
+.compare-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-items: stretch;
+}
+
+@media (min-width: 640px) {
+  .compare-table {
+    gap: var(--space-lg);
+  }
+}
+
+.compare-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.compare-table__chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.compare-table__readout {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+/* N-07 / D-771: an unsortable header (Vendor, the drive letters) is the sort button's type
+   at the button's geometry, with no pointer. */
+.compare-table__plain-head {
+  cursor: default;
+}
+
+/* D-772: Best power takes the State column's --space-sm inline padding (E-07.3-1) so the
+   whole label and its caret fit the --table-col-best-power track. */
+.compare-table .network-table__th[data-sort-id="best_power"] .network-table__sort {
+  padding-inline: var(--space-sm);
+}
+
+.compare-table__empty-link {
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--space-lg);
+}
+
+/* D-750: the Back to sessions link button is bare at rest, underlined on hover and focus. */
+.compare-table__empty-link a.btn {
+  text-decoration: none;
+}
+
+.compare-table__empty-link a.btn:hover,
+.compare-table__empty-link a.btn:focus-visible {
+  text-decoration: underline;
+}
+
+.compare-cell__mono {
+  font-family: var(--font-mono);
+}
+
+.compare-cell__seen-count {
+  font-weight: var(--weight-normal);
+  color: var(--color-ink);
+}
+
+.compare-table__export {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.compare-table__export-scope {
+  font-family: var(--font-mono);
+  color: var(--color-ink-muted);
+}
+
+.compare-table__export-scope--stale {
+  opacity: 0.55;
+}
+
+.compare-table__export-done,
+.compare-table__export-error {
+  margin: 0;
+}

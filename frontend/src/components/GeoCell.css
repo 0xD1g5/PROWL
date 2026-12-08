@@ -1,0 +1,57 @@
+/*
+ * GeoCell -- 07.3-UI-SPEC § Color, the State cell palette (D-179), and § 2 Markup.
+ *
+ * The cell lays out `format/geo.ts::stateCell` and nothing else (D-182). A confident
+ * state is plain ink, like Channel or Band, so `.geo-cell` sets no colour. Uncertain is
+ * warning-toned TEXT with no tint and no chip (a chip's 16px of padding does not fit the
+ * 80px content box); `outside US` and an unrecognised kind are ink-muted, a known answer
+ * rather than an absence. An unknown verdict is `UnknownValue`'s dash and is not styled
+ * here.
+ *
+ * The State column's 8px side padding (exception E-07.3-1) is the ROUTE's job
+ * (`NetworkTable.css`, a column-scoped class), not this file's: this file styles the
+ * cell's contents only.
+ *
+ * Rule: no success, danger, data-blue or accent token in this file. A state is not good
+ * or bad, and blue already means a security class. The census in columns.test.tsx strips
+ * comments and counts all four, and forbids a px literal. Tokens only.
+ */
+
+/* `position: relative` makes the cell the containing block for its `.visually-hidden`
+ * spoken form. Without it the absolute 1-pixel span's containing block is the viewport,
+ * the scroll region's `overflow-x: auto` cannot clip it, and the PAGE scrolled sideways
+ * at 375 and 768 (UAT 07.3, 2026-10-01). Relative with no offsets: no layout change. */
+.geo-cell {
+  position: relative;
+  max-width: 100%;
+}
+
+/* `! UT / ID`: the glyph stays whole, the ellipsis falls on the list (R-07.3-3). */
+.geo-cell--uncertain {
+  display: inline-flex;
+  gap: var(--space-xs);
+  align-items: baseline;
+  max-width: 100%;
+  color: var(--color-warning);
+}
+
+.geo-cell__glyph {
+  flex: none;
+}
+
+.geo-cell__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* `outside US`: a known answer of "no US land", like 07.2's `— (none)`. */
+.geo-cell--outside {
+  color: var(--color-ink-muted);
+}
+
+/* Defensive: a kind this build does not know, printed raw (`ownLabel` precedent). */
+.geo-cell--other {
+  color: var(--color-ink-muted);
+}

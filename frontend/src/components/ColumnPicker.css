@@ -1,0 +1,134 @@
+/*
+ * ColumnPicker -- 06.1-UI-SPEC.md § 11 and its "Picker CSS contract".
+ *
+ * Every value here is a token. A colour, size, radius or spacing literal in a component
+ * stylesheet is a contract violation, not a shortcut (tokens.css's founding rule). The
+ * only literals below are the 1px border width, the panel's z-index integer (2: above
+ * the table panel, which isolates its sticky header and corner in NetworkTable.css, the
+ * precedent for a bare z-index integer), and the one responsive breakpoint, which is
+ * FilterBar.css's own -- this phase adds no breakpoint.
+ *
+ * The checkboxes paint INK, never the accent token (research Pitfall 5, R-06.1-2). The
+ * accent is reserved, and six checked boxes in an open panel would spend it six more
+ * times against a view-wide budget of three. FilterBar.css's hide-self checkbox was moved
+ * to ink in the same phase, so the application has exactly one checkbox appearance. A
+ * comment-stripped census in ColumnPicker.test.tsx pins both files.
+ *
+ * The focus ring is never redeclared here and never suppressed: global.css declares it
+ * once and Button.css carries the .btn ring. Following tokens.css and Button.css, this
+ * comment describes the forbidden declaration without spelling it out, so the text
+ * documenting the rule does not itself trip the scan enforcing it.
+ *
+ * No transition and no animation: the panel appears and disappears instantly (Motion).
+ */
+
+/* Last child of the filter bar's controls row, pushed to its right end. */
+.column-picker {
+  position: relative;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+/* "Open" reads as "held down": the same fill as .btn--secondary:hover. */
+.column-picker__button[aria-expanded="true"] {
+  background: var(--color-surface-sunken);
+}
+
+/* A floating panel, right-aligned to the button. The strong border separates it from the
+ * table panel it overlaps; there is no shadow token and no shadow. It does not scroll
+ * internally: a second scroll region inside a popover is one more thing to reach by
+ * keyboard. */
+.column-picker__panel {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  z-index: 2;
+  width: var(--popover-w);
+  margin: 0;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+
+/* Label role: the legend names the group rather than reading as a sentence. */
+.column-picker__legend {
+  padding: 0;
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.column-picker__row {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The LABEL is the hit target, padded to --touch-min like the hide-self pair. A disabled
+ * row keeps --color-ink: nothing is dimmed, because its reason must stay readable. */
+.column-picker__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-min);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.column-picker__option:has(input:disabled) {
+  cursor: default;
+}
+
+.column-picker__checkbox {
+  width: var(--space-md);
+  height: var(--space-md);
+  margin: 0;
+  accent-color: var(--color-ink);
+}
+
+/* With the panel's --space-xs gap this makes the --space-sm separation in the spacing
+ * table. */
+.column-picker__show-all {
+  margin-top: var(--space-xs);
+  align-self: flex-start;
+}
+
+/* Indented to sit under the label text, past the checkbox and its gap. Wraps; never
+ * truncated. */
+.column-picker__reason {
+  padding-left: calc(var(--space-md) + var(--space-sm));
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Phone: the filter bar stacks, so the picker takes the full width and the panel opens
+ * in flow beneath its button, pushing the table down rather than covering a 375px
+ * viewport. */
+@media (max-width: 639px) {
+  /* A column flex box, so the button stretches to the full width without a literal. */
+  .column-picker {
+    margin-left: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .column-picker__panel {
+    position: static;
+    width: auto;
+  }
+}

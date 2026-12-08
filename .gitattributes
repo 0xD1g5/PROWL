@@ -1,0 +1,6 @@
+# capture files are verified byte-for-byte against the .sha256 manifest: never normalize
+fixtures/** -text
+engine/data/manuf -text
+# the bundled state boundary set is committed GZIPPED and binary: pre-push guard 2 scans
+# tracked text with `git grep -I`, and every plain-text vertex would read as a coordinate
+backend/data/*.gz -text

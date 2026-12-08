@@ -1,0 +1,54 @@
+/*
+ * IntegrityBadge -- UI-SPEC section 4. Label size, mono ratio, glyph + text.
+ *
+ * NEVER HUE ALONE. The colours below are the REDUNDANT channel, not the carrier. Every
+ * one of the four states is separable with all colour removed, by glyph and by text:
+ * `⊘ no manifest` / `✕ 6/7 verified` / `! 7/7 verified · 1 not listed` / `✓ 7/7 verified`.
+ * `no manifest` is the only one of the four whose text contains no `verified`, which is
+ * what makes D-20's arm distinguishable from the green arm it was added to prevent.
+ */
+
+.integrity-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+}
+
+/* The ratio is the one part of this badge that is a FIGURE THE OPERATOR COMPARES --
+ * card against card -- so it is the one part set in --font-mono, with tabular numerals
+ * so `6/7` and `11/12` line up column-wise down the list. The word `verified` and the
+ * `not listed` clause are prose and stay in --font-sans. Arm 1 has no ratio element at
+ * all, so this rule never applies to it. */
+.integrity-badge__ratio {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arm 1 -- no manifest. NEUTRAL, not warning: a missing .sha256 is a property of the
+ * capture, not a failure of verification. */
+.integrity-badge--neutral {
+  background: var(--color-neutral-tint);
+  color: var(--color-neutral); /* 6.87:1 on its tint in light, 6.43:1 in dark */
+}
+
+.integrity-badge--danger {
+  background: var(--color-danger-tint);
+  color: var(--color-danger); /* 5.91:1 on its tint in light, 5.95:1 in dark */
+}
+
+.integrity-badge--warning {
+  background: var(--color-warning-tint);
+  color: var(--color-warning); /* 6.84:1 on its tint in light, 9.00:1 in dark */
+}
+
+.integrity-badge--success {
+  background: var(--color-success-tint);
+  color: var(--color-success); /* 4.79:1 on its tint in light, 8.82:1 in dark */
+}

@@ -1,0 +1,79 @@
+/*
+ * SsidCell -- 06-UI-SPEC section 6 (TBL-03, D-83, D-86).
+ *
+ * THE LOAD-BEARING CONTRAST FACT THIS CELL INHERITS, AND WHY THE TABLE FORBIDS BOTH
+ * ZEBRA STRIPING AND A ROW HOVER WASH. The absent arm of this cell renders
+ * `UnknownValue` at Body size -- 14px, weight 400 -- and `--color-ink-subtle`
+ * (the G1-11 value) measures 5.00:1 on `--color-surface-sunken` and 5.51:1 on
+ * `--color-surface`; the earlier grey sat at 4.39:1 on sunken, BELOW the 4.5:1 WCAG AA
+ * floor for body text, and the rule below was written against it and is kept. `UnknownValue.css`
+ * states the rule this descends from: that component must NEVER render at Body size on
+ * sunken. Alternating sunken rows would push the dash in every other row under the
+ * floor, and the only backgrounds available for a hover wash break it the same way --
+ * the retired accent tint was measured at 4.32:1 and fails too. Row separation
+ * is carried by a 1px `--color-border` bottom rule on the row instead, which costs
+ * nothing and fails nobody. A reader who later adds either has broken a MEASURED
+ * contrast contract, not a style preference, and the number to beat is 4.5:1 at 14/400.
+ *
+ * TRUNCATION, NEVER WRAPPING. A wrapping ESSID changes the row height, and a table of
+ * 3,706 rows whose heights differ destroys the column-wise scan that is the entire point
+ * of the view (TBL-06). The full name travels in `title` instead, which discloses
+ * nothing the cell is not already showing (T-06-30).
+ *
+ * This file CONSUMES tokens.css and declares nothing. No colour, size, radius or spacing
+ * literal appears in any declaration -- the hex values above and below live only in the
+ * measured-ratio comments, where they record what was measured against what.
+ */
+
+.ssid-cell {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  min-width: var(--table-ssid-min);
+}
+
+/* The hidden glyph. Fixed size, never squeezed by a long name, and never the thing that
+ * truncates -- it is the only visible carrier of the hidden fact in the named+hidden
+ * rows. */
+.ssid-cell__glyph {
+  flex: none;
+  color: var(--color-ink-muted); /* 9.01:1 on --color-surface (G1-4) */
+}
+
+/* A real ESSID, at full ink. This is the element that truncates: the three declarations
+ * below are one unit and removing any of them lets the name wrap instead. */
+.ssid-cell__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+/* The `<hidden>` placeholder, deliberately NOT at full ink: it is text this UI supplied,
+ * not text the AP broadcast, and the muted tone is what says so. An AP genuinely
+ * broadcasting those eight characters reaches the rule above instead and renders at
+ * `--color-ink`, which is the disambiguation D-67 refused to let the server destroy. */
+.ssid-cell__name--placeholder {
+  color: var(--color-ink-muted); /* 9.01:1 on --color-surface (G1-4) */
+}
+
+/* D-86's `self` tag -- IntegrityBadge.css's geometry, reused rather than reinvented, so
+ * no second tag shape enters a design system one phase old. Neutral on its tint: the tag
+ * states a fact about the row's provenance, not a warning about it. `flex: none` and
+ * nowrap because the tag must survive a long neighbouring name intact -- a truncated
+ * `sel` would be a different word. */
+.ssid-cell__tag {
+  flex: none;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  white-space: nowrap;
+
+  background: var(--color-neutral-tint);
+  color: var(--color-neutral); /* 6.87:1 on --color-surface-sunken */
+}

@@ -1,0 +1,86 @@
+# The publish deny-list format (D-713, R16). Every value below is invented.
+#
+# Copy this file to publish_denylist.local.toml (gitignored, never committed) and list the
+# real values there. scripts/publish_scan.py loads it; a missing local file fails closed.
+#
+# Each [[entry]] has:
+#   value  the string that must not ship
+#   kind   place, route, essid, host, login, stamp, date or other
+#   case   "sensitive" (the default) or "insensitive"
+#   word   true (the default): segment-bounded, so x_<word>s_y and <Word>Thing match and
+#          the word buried mid-letters does not; false: match anywhere, even inside a token
+#
+# Four entries are never stored here; the scan derives them at run time: the host name,
+# the login, this repository's git user.email and the SHA256 of every fixture file.
+
+[[entry]]
+value = "example-town"
+kind = "place"
+case = "insensitive"
+
+[[entry]]
+value = "sampleville"
+kind = "place"
+case = "insensitive"
+
+[[entry]]
+value = "drive-to-example-town"
+kind = "route"
+case = "insensitive"
+
+[[entry]]
+value = "loop-past-sampleville"
+kind = "route"
+case = "insensitive"
+
+[[entry]]
+value = "Example Cafe Guest"
+kind = "essid"
+
+[[entry]]
+value = "SampleNet-Upstairs"
+kind = "essid"
+
+[[entry]]
+value = "example-host"
+kind = "host"
+
+[[entry]]
+value = "sample-laptop"
+kind = "host"
+
+[[entry]]
+value = "exampleuser"
+kind = "login"
+
+[[entry]]
+value = "sampleuser"
+kind = "login"
+
+[[entry]]
+value = "20991231-235959"
+kind = "stamp"
+word = false
+
+[[entry]]
+value = "20991130-120000"
+kind = "stamp"
+word = false
+
+[[entry]]
+value = "2099-12-31"
+kind = "date"
+
+[[entry]]
+value = "Dec 31, 2099"
+kind = "date"
+
+[[entry]]
+value = "example-project-codename"
+kind = "other"
+case = "insensitive"
+
+[[entry]]
+value = "sample-badge-number"
+kind = "other"
+case = "insensitive"

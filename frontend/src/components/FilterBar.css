@@ -1,0 +1,197 @@
+/*
+ * FilterBar -- 06-UI-SPEC.md § 3 and § 4.
+ *
+ * Every value here is a token. A colour, size, radius or spacing literal in a component
+ * stylesheet is a contract violation, not a shortcut (tokens.css's founding rule). The
+ * only numbers below are the two RESPONSIVE BREAKPOINTS, which follow AppShell.css's
+ * established precedent -- a breakpoint is a viewport boundary rather than a design
+ * value, and there is no token for one in this system.
+ *
+ * The three text controls wear the `.btn--secondary` chrome (Button.css:41-49): the same
+ * --control-h visual height, the same --touch-min hit area, --radius-md, and a 1px
+ * --color-border-strong edge. That is deliberate rather than incidental -- it means there
+ * is exactly ONE input appearance in this application, so an input and a secondary button
+ * sitting side by side read as one family.
+ *
+ * --control-h is the VISUAL height and --touch-min is the HIT AREA; the two are separate
+ * tokens precisely so the hit area can exceed the visual height without the control
+ * growing. BUILD-SPEC 8.3 mandates field use, so --touch-min applies at EVERY breakpoint
+ * and not only on phone.
+ *
+ * The focus ring is never redeclared here and never suppressed: global.css:44 declares it
+ * once for anything without its own, and a repo-wide scan enforces the absence of the
+ * suppressing declaration. Following tokens.css and Button.css, this comment describes
+ * that rule without spelling the forbidden declaration out, so the text documenting the
+ * rule does not itself trip the check enforcing it.
+ */
+
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Wraps at narrow widths rather than scrolling: a filter the operator cannot see is a
+ * filter they will not clear. */
+.filter-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+.filter-bar__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  /* Selects sit at their content width. Only the search flexes. */
+  flex: 0 0 auto;
+}
+
+/* The search flexes to fill and floors at the SSID column's own minimum, so the bar and
+ * the column beneath it do not disagree about how narrow is too narrow. */
+.filter-bar__field--search {
+  flex: 1 1 var(--table-ssid-min);
+  min-width: var(--table-ssid-min);
+}
+
+/* Label 13/600 in --color-ink-muted: tokens.css's rule is to choose by ROLE, and a field
+ * label names a thing rather than reading as a sentence. */
+.filter-bar__label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.filter-bar__input,
+.filter-bar__select {
+  height: var(--control-h);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* Body 14/400. NOT Label: what the operator types and what an option says both read as
+   * content, and Label's 600 weight here would compete with the field labels above. */
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+}
+
+.filter-bar__input {
+  width: 100%;
+  /* The box is wider than the longest term anyone types; shrinking below the flex basis
+   * is the parent's decision, not the input's. */
+  min-width: 0;
+}
+
+.filter-bar__select {
+  cursor: pointer;
+}
+
+/*
+ * The hide-self pair. The LABEL is the hit target -- it wraps the checkbox and the words,
+ * so the whole pair is clickable -- and it is padded to --touch-min rather than sized to
+ * it, because the text sets its own height and a fixed height would clip a wrapped line.
+ */
+.filter-bar__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* A NATIVE checkbox, unstyled beyond its box size and paint. A styled switch would be a
+ * second control idiom, and this design system is one phase old.
+ *
+ * The box paints INK, not the accent token (06.1-UI-SPEC R-06.1-2 / A-8). The accent is
+ * reserved, and the Phase 6 accent budget never counted this checkbox: with `Hide my own
+ * APs` checked the view showed caret + nav + focus ring + checkbox, four accent paints
+ * against a stated maximum of three. The column picker's checkboxes paint ink too, so the
+ * application keeps exactly one checkbox appearance. */
+.filter-bar__checkbox {
+  width: var(--space-md);
+  height: var(--space-md);
+  margin: 0;
+  accent-color: var(--color-ink);
+  cursor: pointer;
+}
+
+/*
+ * The active-filter disclosure (§ 4). Present in the DOM only when at least one filter
+ * differs from its default -- the component returns nothing here otherwise, so this rule
+ * describes a line that exists exactly when there is something to say.
+ */
+.filter-bar__active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.filter-bar__clause {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+/*
+ * The probe note line (07-UI-SPEC section 17, D-123). Always present: beneath the filter
+ * summary when present, beneath the controls row otherwise (11 D-309). No margin of its
+ * own -- the spacing above it is the bar's gap (--space-sm). Body 14/400 rather than
+ * Label: it is a sentence the operator reads, not a name.
+ */
+.filter-bar__note {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+/*
+ * Responsive, per the UI-SPEC's table. Phone STACKS -- four controls abreast at 375px
+ * leaves each one too narrow to read its own label -- and the tablet band takes two rows,
+ * which `flex-wrap` produces on its own once the search claims its --table-ssid-min
+ * floor. The breakpoints match AppShell.css's, deliberately: two sets of breakpoints is
+ * how a layout starts disagreeing with itself.
+ */
+@media (max-width: 639px) {
+  .filter-bar__controls {
+    flex-direction: column;
+    /* Every child of the row stretches to the full width here -- the hide-self label AND
+     * the probe switch (07-UI-SPEC Responsive), both `.filter-bar__toggle`, with no
+     * selector of their own needed. The note sits outside the row and wraps beneath it. */
+    align-items: stretch;
+  }
+
+  .filter-bar__field--search {
+    /* The floor is a LAPTOP floor. Held on a 375px viewport it would overflow the
+     * column, so the stacked arm lets the field take the width it is given. */
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* Two rows: the search takes the first on its own, the two selects, both toggles and
+   * `Columns` share the second, wrapping if they must. */
+  .filter-bar__field--search {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,768 @@
+/*
+ * RouteMap -- toolbar, notice, stage, canvas, Leaflet chrome overrides and the map paint
+ * (08-UI-SPEC Page Layout, Map paint, Leaflet chrome overrides, Every State).
+ *
+ * Tokens only; the 1px hairline is the only literal. One focus rule exists: it only lifts the
+ * focused lens button above its neighbours (z-index 2) so the global.css :focus-visible ring
+ * is never covered, and it declares no outline. leaflet.css suppresses none. Lens colours and the
+ * paint they feed: 09-UI-SPEC § Lens colour map and § Map paint.
+ *
+ * Leaflet overrides are scoped under .route-map__canvas so they are at least as specific as
+ * leaflet.css's .leaflet-touch / .leaflet-container rules and win by specificity, not by
+ * source order. Map paint selectors are unscoped so the legend swatches, which sit outside
+ * the canvas, take the same paint.
+ *
+ * Cluster marks follow 10-UI-SPEC § The cluster mark; no plugin stylesheet is imported (R-10-15).
+ * The only cluster literals are the 1px gap and separators (E-10-2).
+ *
+ * Selector (specificity) beats leaflet.css selector (specificity):
+ *   .route-map__canvas.leaflet-container (0,2,0) > .leaflet-container (0,1,0)
+ *   .route-map__canvas.leaflet-container a (0,2,1) > .leaflet-container a (0,1,1)
+ *   .route-map__canvas .leaflet-top|bottom .leaflet-control (0,3,0) > .leaflet-top .leaflet-control (0,2,0)
+ *   .route-map__canvas .leaflet-bar.leaflet-control (0,3,0) > .leaflet-touch .leaflet-bar (0,2,0)
+ *   .route-map__canvas .leaflet-bar.leaflet-control a (0,3,1) > .leaflet-touch .leaflet-bar a (0,2,1)
+ *   ... a:hover (0,4,1) > .leaflet-bar a:hover (0,2,1); a.leaflet-disabled (0,4,1) > (0,2,1)
+ *   .route-map__canvas .leaflet-control-attribution.leaflet-control (0,3,0) > (0,2,0)
+ *   ... .leaflet-control a (0,3,1) > .leaflet-control-attribution a (0,1,1)
+ *   .route-map__canvas .leaflet-popup-content-wrapper|content|tip (0,2,0) > (0,1,0)
+ *   .route-map__canvas.leaflet-container a.leaflet-popup-close-button (0,3,1)
+ *       > .leaflet-container a.leaflet-popup-close-button (0,2,1)
+ *   its :hover, :focus (0,4,1) > leaflet's (0,3,1)
+ */
+
+.route-map {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.route-map__toolbar {
+  flex: none;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-sm) var(--space-md);
+  display: grid;
+  grid-template-areas: "links" "controls" "name";
+  row-gap: var(--space-sm);
+}
+
+.route-map__links {
+  grid-area: links;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-md);
+  row-gap: var(--space-sm);
+}
+
+/* D-750: the toolbar link buttons draw bare at rest and underline on hover and focus, like the
+ * session list's upload link. The bordered .btn geometry itself is Button.css's. */
+.route-map__links a.btn {
+  text-decoration: none;
+}
+
+.route-map__links a.btn:hover,
+.route-map__links a.btn:focus-visible {
+  text-decoration: underline;
+}
+
+.route-map__controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-md);
+  row-gap: var(--space-sm);
+}
+
+.route-map__name {
+  grid-area: name;
+  align-self: center;
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.route-map__lens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.route-map__lens-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.route-map__lens-group {
+  display: inline-flex;
+}
+
+/* Lens buttons: 44px hit target, padded --space-sm (E-09-1), joined by one shared hairline.
+ * Pressed is INK, never accent (D-225, A-09-9).
+ * D-732: the segmented lens group keeps border-radius: 0 on every inner join; only the first
+ * and last button take the 6px outer corners below (--radius-md). */
+.route-map__lens-btn {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 0 var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.route-map__lens-btn + .route-map__lens-btn {
+  margin-inline-start: -1px;
+}
+
+.route-map__lens-btn:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+
+.route-map__lens-btn:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+.route-map__lens-btn:hover:not([aria-pressed="true"]) {
+  background: var(--color-surface-sunken);
+}
+
+.route-map__lens-btn[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
+  position: relative;
+  z-index: 1;
+}
+
+.route-map__lens-btn:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hide-self pair: mirrors FilterBar's toggle geometry (E-09-2), ink box, no accent. */
+.route-map__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.route-map__checkbox {
+  width: var(--space-md);
+  height: var(--space-md);
+  margin: 0;
+  accent-color: var(--color-ink);
+  cursor: pointer;
+}
+
+.route-map__notice {
+  flex: none;
+  margin: 0;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+/*
+ * D-299 / R-11-12 / A-11-11: below 640 wide the session name folds into the links row. CSS
+ * cannot move a grid sibling into a flex row, so the toolbar itself becomes the flex row and
+ * the links div (a plain div, no role) dissolves with display: contents; the name follows the
+ * last link in the DOM and takes the rest of that row, ellipsised by the base rule. The
+ * controls keep their own full-width row. Saves the name's own row (24 + 8px at 375x667).
+ * >= 640 is the grid below, untouched.
+ */
+@media (max-width: 639px) {
+  .route-map__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-md);
+    row-gap: var(--space-sm);
+  }
+
+  .route-map__links {
+    display: contents;
+  }
+
+  /* 11-13: a 64 px floor, so a folded name that would shrink below it wraps onto its own row
+     (Chrome measured 37.5 px at 600 wide with min-width 0). */
+  .route-map__name {
+    flex: 1 1 0;
+    min-width: var(--space-3xl);
+    align-self: center;
+  }
+
+  .route-map__controls {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .route-map__toolbar,
+  .route-map__notice {
+    padding: var(--space-sm) var(--space-lg);
+  }
+
+  .route-map__toolbar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "links links" "controls name";
+    column-gap: var(--space-lg);
+  }
+
+  /* D-774: S3 draws the session name flush right on the toolbar at laptop widths. The phone fold
+     (max-width 639px) keeps it start-aligned after the last link. */
+  .route-map__name {
+    text-align: end;
+  }
+}
+
+.route-map__stage {
+  position: relative;
+  flex: 1;
+  min-height: var(--map-min-h);
+}
+
+.route-map__stage--message {
+  background: var(--color-bg);
+  padding: var(--space-md);
+}
+
+.route-map__loading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.route-map__canvas {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.route-map__canvas.leaflet-container {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+/*
+ * D-678 / D-728: the map keeps the light-tile palette in both themes. The panes that paint
+ * map data (overlay, shadow, marker and the compare status pane) and the no-tiles ground take
+ * color-scheme: light, so every light-dark() token they read (ink, ink-muted, ink-subtle,
+ * neutral, surface, surface-sunken) resolves to its light value on Positron. The popup pane,
+ * the legend and the Leaflet controls are NOT listed, so they follow the theme. The ground is
+ * a pseudo-element behind every pane, because color-scheme on the container itself would
+ * also pin the controls and popups light. No hex and no filter here (mechanism B, plan 29-01).
+ */
+.route-map__canvas.leaflet-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  color-scheme: light;
+  background: var(--color-surface-sunken);
+}
+
+.route-map__canvas .leaflet-overlay-pane,
+.route-map__canvas .leaflet-shadow-pane,
+.route-map__canvas .leaflet-marker-pane,
+.route-map__canvas .leaflet-compare-status-pane {
+  color-scheme: light;
+}
+
+.route-map__canvas.leaflet-container a {
+  color: var(--color-ink);
+}
+
+.route-map__canvas .leaflet-top .leaflet-control,
+.route-map__canvas .leaflet-bottom .leaflet-control {
+  margin: var(--space-sm);
+}
+
+.route-map__canvas .leaflet-bar.leaflet-control {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.route-map__canvas .leaflet-bar.leaflet-control a {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  line-height: var(--touch-min);
+  font-family: var(--font-sans);
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+.route-map__canvas .leaflet-bar.leaflet-control a:hover,
+.route-map__canvas .leaflet-bar.leaflet-control a:focus {
+  background: var(--color-surface-sunken);
+}
+
+/* leaflet.css hard-codes #ccc under each anchor; the hairline follows the theme instead. */
+.route-map__canvas .leaflet-bar.leaflet-control a:not(:last-child) {
+  border-bottom-color: var(--color-border-strong);
+}
+
+.route-map__canvas .leaflet-bar.leaflet-control a.leaflet-disabled {
+  color: var(--color-ink-subtle);
+  background: var(--color-surface);
+}
+
+.route-map__canvas .leaflet-control-attribution.leaflet-control {
+  background: var(--color-surface);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-label);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.route-map__canvas .leaflet-control-attribution.leaflet-control a {
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+}
+
+.route-map__canvas .leaflet-control-attribution.leaflet-control:empty {
+  display: none;
+}
+
+.route-map__canvas .leaflet-popup-content-wrapper {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  padding: 0;
+}
+
+.route-map__canvas .leaflet-popup-content {
+  margin: var(--space-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+}
+
+.route-map__canvas .leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: none;
+}
+
+.route-map__canvas.leaflet-container a.leaflet-popup-close-button {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  font-size: var(--text-head);
+  font-weight: var(--weight-normal);
+  color: var(--color-ink-muted);
+}
+
+.route-map__canvas.leaflet-container a.leaflet-popup-close-button:hover,
+.route-map__canvas.leaflet-container a.leaflet-popup-close-button:focus {
+  color: var(--color-ink);
+}
+
+/* Map paint: tier is shape, the lens is colour (D-228). Dots take the lens on fill, rings on
+ * stroke; error-radius circles and the track hold no --lens-c and stay neutral under every
+ * lens (D-227). The fallback keeps a path with no lens key on the Phase 8 neutral. */
+.ap-radius {
+  stroke: var(--color-neutral);
+  stroke-width: var(--map-radius-w);
+  stroke-opacity: var(--map-radius-stroke-opacity);
+  fill: var(--color-neutral);
+  fill-opacity: var(--map-radius-fill-opacity);
+}
+
+.map-track {
+  stroke: var(--color-ink-subtle);
+  stroke-width: var(--map-track-w);
+  stroke-opacity: var(--map-track-opacity);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* XCK-04 / D-646: the outlier connector from a native fix to its matched track point. Told
+ * from the track by width, dash and tone, never hue; neutral ink only. */
+.map-outlier {
+  stroke: var(--color-ink-muted);
+  stroke-width: var(--map-outlier-w);
+  stroke-dasharray: var(--map-outlier-dash);
+  stroke-linecap: butt;
+  stroke-opacity: 1;
+  fill: none;
+}
+
+/* Phase 19 comparison (D-466, D-468, D-474). Drive 1 keeps the solid .map-track stroke; drives
+ * 2 to 8 are told apart by dash pattern, never hue. Butt caps keep the gaps open (Pitfall 3:
+ * round caps eat a dash gap); drive 3 is the dotted drive and needs round caps to draw its dots.
+ * Drives 5 to 8 are thinner. Nothing here takes a lens colour, a categorical token or the Fix accent. */
+.map-track--d1 { stroke-dasharray: var(--map-track-dash-2); stroke-linecap: butt; }
+.map-track--d2 { stroke-dasharray: var(--map-track-dash-3); stroke-linecap: round; }
+.map-track--d3 { stroke-dasharray: var(--map-track-dash-4); stroke-linecap: butt; }
+.map-track--d4 { stroke-dasharray: var(--map-track-dash-5); stroke-linecap: butt; stroke-width: var(--map-track-w-thin); }
+.map-track--d5 { stroke-dasharray: var(--map-track-dash-6); stroke-linecap: butt; stroke-width: var(--map-track-w-thin); }
+.map-track--d6 { stroke-dasharray: var(--map-track-dash-7); stroke-linecap: butt; stroke-width: var(--map-track-w-thin); }
+.map-track--d7 { stroke-dasharray: var(--map-track-dash-8); stroke-linecap: butt; stroke-width: var(--map-track-w-thin); }
+
+/* Focusing a drive dims the others by opacity only; no width change. */
+.route-map[data-track-focus] .map-track { stroke-opacity: var(--map-track-dim-opacity); }
+.route-map[data-track-focus="0"] .map-track--d0,
+.route-map[data-track-focus="1"] .map-track--d1,
+.route-map[data-track-focus="2"] .map-track--d2,
+.route-map[data-track-focus="3"] .map-track--d3,
+.route-map[data-track-focus="4"] .map-track--d4,
+.route-map[data-track-focus="5"] .map-track--d5,
+.route-map[data-track-focus="6"] .map-track--d6,
+.route-map[data-track-focus="7"] .map-track--d7 {
+  stroke-opacity: var(--map-track-focus-opacity);
+}
+
+/* D-474: the status badge pane sits between the overlay (400) and marker (600) panes and never
+ * takes a pointer event. Badges are ink on surface: status is shape, not hue (CMP-06). */
+.route-map__canvas .leaflet-compare-status-pane { z-index: 450; pointer-events: none; }
+.status-badge__plate {
+  fill: var(--color-surface);
+  fill-opacity: 1;
+  stroke: var(--color-ink);
+  stroke-width: var(--map-status-plate-w);
+}
+.status-badge__glyph {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: var(--map-status-glyph-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* D-468: the neutral change-count pill at a cluster mark's bottom right. */
+.ap-cluster__changes {
+  position: absolute;
+  right: calc(var(--map-cluster-changes-h) / -2);
+  bottom: calc(var(--map-cluster-changes-h) / -2);
+  box-sizing: border-box;
+  height: var(--map-cluster-changes-h);
+  padding: 0 var(--space-xs);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ap-marker--measured,
+.ap-marker--native {
+  fill: var(--lens-c, var(--color-neutral));
+  fill-opacity: 1;
+  stroke: var(--color-surface);
+  stroke-width: var(--map-dot-halo-w);
+}
+
+.ap-marker--interpolated,
+.ap-marker--other {
+  stroke: var(--lens-c, var(--color-neutral));
+  stroke-width: var(--map-ring-w);
+  stroke-dasharray: var(--map-ring-dash);
+  fill: var(--color-neutral);
+  fill-opacity: 0;
+}
+
+/*
+ * Cluster mark (10-UI-SPEC § The cluster mark). Surface disc, ink outline (dashed when the
+ * tier is estimated, D-244), lens ring and ink count. The ring reads --lens-c from the Phase 9
+ * rules; a mixed mark has no key and falls back to surface (R-10-4).
+ */
+.ap-cluster-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ap-cluster {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  padding: 1px;
+  background: var(--color-surface);
+  border: var(--map-cluster-stroke-w) solid var(--color-ink);
+  border-radius: var(--map-cluster-round);
+}
+
+.ap-cluster[data-cluster-size="s"] {
+  width: var(--map-cluster-d-s);
+  height: var(--map-cluster-d-s);
+}
+
+.ap-cluster[data-cluster-size="m"] {
+  width: var(--map-cluster-d-m);
+  height: var(--map-cluster-d-m);
+}
+
+.ap-cluster[data-cluster-size="l"] {
+  width: var(--map-cluster-d-l);
+  height: var(--map-cluster-d-l);
+}
+
+.ap-cluster[data-cluster-size="xl"] {
+  width: var(--map-cluster-d-xl);
+  height: var(--map-cluster-d-xl);
+}
+
+.ap-cluster[data-cluster-size="xxl"] {
+  width: var(--map-cluster-d-xxl);
+  height: var(--map-cluster-d-xxl);
+}
+
+.ap-cluster[data-cluster-tier="estimated"] {
+  border-style: dashed;
+}
+
+.ap-cluster__ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--map-cluster-round);
+  background: var(--lens-c, var(--color-surface));
+}
+
+.ap-cluster__count {
+  position: absolute;
+  inset: var(--map-cluster-ring-w);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--map-cluster-round);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * Cluster lens paint: stripes show only under Band on a mixed mark (D-241, R-10-8); the badge
+ * shows only under Security (D-240, R-10-6). Both are consequences of keys the mark carries.
+ */
+.ap-cluster__stripes {
+  position: absolute;
+  inset: 0;
+  display: none;
+  gap: 1px;
+  background: var(--color-surface);
+  border-radius: var(--map-cluster-round);
+  overflow: hidden;
+  transform: rotate(45deg);
+}
+
+.route-map[data-lens="band"] .ap-cluster[data-lens-band="mixed"] .ap-cluster__stripes {
+  display: flex;
+}
+
+.ap-cluster__stripe {
+  flex: 1;
+  background: var(--lens-c, var(--color-neutral));
+}
+
+.ap-cluster__badge {
+  position: absolute;
+  top: calc(var(--map-cluster-badge-d) / -2 - var(--map-cluster-stroke-w));
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: var(--map-cluster-badge-d);
+  height: var(--map-cluster-badge-d);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-surface);
+  border-radius: var(--map-cluster-round);
+  background: var(--lens-c, var(--color-neutral));
+  color: var(--color-surface);
+}
+
+.route-map[data-lens="security"] .ap-cluster__badge {
+  display: flex;
+}
+
+/*
+ * D-307: the legend swatch's spans are inline by default, which measured as a 6x23 sliver
+ * instead of the 24x24 square. display: block on the swatch and its ring makes width/height
+ * apply. Scoped to the swatch: the map's own cluster icons are untouched.
+ */
+.ap-cluster--swatch {
+  display: block;
+  width: var(--map-swatch);
+  height: var(--map-swatch);
+}
+
+.ap-cluster--swatch .ap-cluster__ring {
+  display: block;
+}
+
+/*
+ * Lens mapping (D-230, D-231, D-232). The React-owned root carries data-lens; each path carries
+ * closed keys (data-lens-security, -band, -vendor, -signal) written by RouteMapCanvas. These
+ * selectors are unscoped from the canvas so legend swatches inside .route-map paint from the
+ * same rules. --lens-c is never set inline: an inline value beats the cascade (measured). The
+ * Security FILL blue is --color-data-blue, never -strong: 5.17:1 is the fill floor (D-90).
+ */
+.route-map[data-lens="security"] [data-lens-security="wep"] {
+  --lens-c: var(--color-danger);
+}
+
+.route-map[data-lens="security"] [data-lens-security="open"] {
+  --lens-c: var(--color-warning);
+}
+
+.route-map[data-lens="security"] [data-lens-security="wpa"] {
+  --lens-c: var(--color-success);
+}
+
+.route-map[data-lens="security"] [data-lens-security="wpa2"] {
+  --lens-c: var(--color-success);
+}
+
+.route-map[data-lens="security"] [data-lens-security="wpa3"] {
+  --lens-c: var(--color-success);
+}
+
+.route-map[data-lens="security"] [data-lens-security="wpa3_transition"] {
+  --lens-c: var(--color-data-blue);
+}
+
+.route-map[data-lens="security"] [data-lens-security="enterprise"] {
+  --lens-c: var(--color-data-blue);
+}
+
+.route-map[data-lens="security"] [data-lens-security="unknown"] {
+  --lens-c: var(--color-neutral);
+}
+
+.route-map[data-lens="security"] [data-lens-security="none"] {
+  --lens-c: var(--color-ink-subtle);
+}
+
+.route-map[data-lens="band"] [data-lens-band="2.4"] {
+  --lens-c: var(--color-cat-1);
+}
+
+.route-map[data-lens="band"] [data-lens-band="5"] {
+  --lens-c: var(--color-cat-2);
+}
+
+.route-map[data-lens="band"] [data-lens-band="6"] {
+  --lens-c: var(--color-cat-5);
+}
+
+.route-map[data-lens="band"] [data-lens-band="unknown"] {
+  --lens-c: var(--color-neutral);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v0"] {
+  --lens-c: var(--color-cat-1);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v1"] {
+  --lens-c: var(--color-cat-2);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v2"] {
+  --lens-c: var(--color-cat-3);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v3"] {
+  --lens-c: var(--color-cat-4);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v4"] {
+  --lens-c: var(--color-cat-5);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v5"] {
+  --lens-c: var(--color-cat-6);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v6"] {
+  --lens-c: var(--color-cat-7);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="v7"] {
+  --lens-c: var(--color-cat-8);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="other"] {
+  --lens-c: var(--color-neutral);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="rand"] {
+  --lens-c: var(--color-ink-subtle);
+}
+
+.route-map[data-lens="vendor"] [data-lens-vendor="none"] {
+  --lens-c: var(--color-ink);
+}
+
+.route-map[data-lens="signal"] [data-lens-signal="s5"] {
+  --lens-c: var(--color-signal-5);
+}
+
+.route-map[data-lens="signal"] [data-lens-signal="s4"] {
+  --lens-c: var(--color-signal-4);
+}
+
+.route-map[data-lens="signal"] [data-lens-signal="s3"] {
+  --lens-c: var(--color-signal-3);
+}
+
+.route-map[data-lens="signal"] [data-lens-signal="s2"] {
+  --lens-c: var(--color-signal-2);
+}
+
+.route-map[data-lens="signal"] [data-lens-signal="s1"] {
+  --lens-c: var(--color-signal-1);
+}
+
+.route-map[data-lens="signal"] [data-lens-signal="none"] {
+  --lens-c: var(--color-neutral);
+}

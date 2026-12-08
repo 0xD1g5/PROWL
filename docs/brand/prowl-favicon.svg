@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-labelledby="t">
+<title id="t">PROWL favicon</title>
+<desc>Track resampled to 60 fixes = 60 s of gpspipe at 1 Hz. Sighting = estimate from the track; dashed ring = error radius r=15.0; hollow point = airodump coordinate, discarded. Ink 0x0D01 = 3329 (ML-KEM q, shared with QU.I.R.K.); accent 0x24CDE0 = 2412000 kHz = Wi-Fi channel 1.</desc>
+<g transform="translate(-0.3 0)">
+<path d="M9 29 V3 H16.45 A7.15 7.15 0 0 1 16.45 17.3 H9" fill="none" stroke="#0D0124" stroke-width="4.6" stroke-linejoin="miter"></path>
+<circle cx="16.2" cy="10.15" r="3.3" fill="#24CDE0"></circle>
+</g>
+</svg>

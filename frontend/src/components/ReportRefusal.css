@@ -1,0 +1,42 @@
+/* ReportRefusal -- D-276. Tokens only; the danger edge is a rule, not a fill. */
+
+.report-refusal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 2px 0 0 var(--color-danger);
+}
+
+.report-refusal__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+}
+
+.report-refusal__reason {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.report-refusal__edit {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-accent); /* G1-10: accent as text on the page ground */
+}

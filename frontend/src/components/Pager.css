@@ -1,0 +1,147 @@
+/*
+ * Pager -- 06-UI-SPEC.md § 10.
+ *
+ * Every value here is a token. A colour, size, radius or spacing literal in a component
+ * stylesheet is a contract violation, not a shortcut (tokens.css's founding rule). The
+ * only number below is the RESPONSIVE BREAKPOINT, following AppShell.css's and
+ * FilterBar.css's established precedent -- a breakpoint is a viewport boundary rather
+ * than a design value, and this system has no token for one.
+ *
+ * The focus ring is never redeclared here and never suppressed: global.css declares it
+ * once for anything without its own and Button.css declares the buttons', and a repo-wide
+ * scan enforces the absence of the suppressing declaration. Following tokens.css,
+ * Button.css and FilterBar.css, this comment describes that rule without spelling the
+ * forbidden declaration out, so the text documenting the rule does not itself trip the
+ * check enforcing it.
+ *
+ * The two buttons' disabled treatment is NOT declared here. Button.css:64-71 already
+ * carries it, written in Phase 5 against the day a later phase disabled one; these are
+ * that day. A second copy here is how one appearance becomes two.
+ */
+
+.pager {
+  display: flex;
+  align-items: center;
+  /* The readout sits between the selector and the buttons and takes the slack, which is
+   * what puts the two controls at the strip's two ends without a justify-content trick
+   * that would collapse the moment a third child appears. */
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.pager__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 0 0 auto;
+}
+
+/* Label 13/600 in --color-ink-muted, matching FilterBar's field labels: this names a
+ * control rather than reading as a sentence. */
+.pager__label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+  /* The words never break across two lines beside a --control-h control. */
+  white-space: nowrap;
+}
+
+/* The same chrome as FilterBar's selects and .btn--secondary: one input appearance in
+ * this application, so a select and a secondary button side by side read as one family.
+ * --control-h is the VISUAL height and --touch-min the HIT AREA -- two tokens precisely
+ * so the hit area can exceed the visual height without the control growing -- and
+ * BUILD-SPEC 8.3's field use means --touch-min applies at EVERY breakpoint. */
+.pager__select {
+  height: var(--control-h);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  cursor: pointer;
+}
+
+.pager__readout {
+  margin: 0;
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+/*
+ * The FIGURES. Mono with tabular numerals, for IntegrityBadge.css:24-32's shipped reason:
+ * these are figures the operator compares -- page against page, as Next is pressed -- and
+ * tabular-nums gives every digit equal advance width, so `1–50` and `3,651–3,700` occupy
+ * the same space and the denominator after them does not shuffle sideways on each click.
+ * A readout whose numbers move as you page it is a readout you stop reading.
+ *
+ * jsdom loads no stylesheet, so this property cannot be observed by rendering; the test
+ * asserts the CLASS on the figure nodes and this file's own declaration, which is what
+ * makes the claim checkable at all.
+ */
+.pager__figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+/* The prose between the figures -- ` of `, ` matching · `, and D-81's trailing clause.
+ * Sans at --color-ink-muted (6.87:1 on surface), so the eye lands on the numbers. */
+.pager__prose {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.pager__buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 0 0 auto;
+}
+
+/*
+ * Responsive, per the UI-SPEC's table: at < 640px the strip becomes THREE ROWS in this
+ * order -- readout, `Rows per page`, then the two buttons side by side. The readout goes
+ * first because it is the one thing on the strip the operator is reading rather than
+ * operating, and the two buttons stay abreast because they are a pair and stacking them
+ * would put Next where Previous had just been.
+ */
+@media (max-width: 639px) {
+  .pager {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-md);
+  }
+
+  .pager__readout {
+    order: 1;
+  }
+
+  .pager__field {
+    order: 2;
+    justify-content: space-between;
+  }
+
+  .pager__buttons {
+    order: 3;
+  }
+
+  /* Each takes half the row, so neither reads as the primary of the pair. */
+  .pager__buttons > * {
+    flex: 1 1 0;
+  }
+}

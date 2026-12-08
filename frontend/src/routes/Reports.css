@@ -1,0 +1,115 @@
+/* Reports list -- 10.2-UI-SPEC § 1. Tokens only. */
+
+.reports {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.reports__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.reports__heading {
+  margin: 0;
+}
+
+.reports__subline,
+.reports__sentence,
+.reports__status {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.reports__sentence {
+  color: var(--color-ink);
+}
+
+.reports__status:empty {
+  display: none;
+}
+
+.reports__panel {
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.reports__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reports__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.reports__row:first-child {
+  border-top: 0;
+}
+
+.reports__name {
+  flex: 0 1 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  /* A single nowrap line: the line box is the 44px hit area (UI-SPEC Hit areas). */
+  line-height: var(--touch-min);
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reports__meta {
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.reports__actions,
+.reports__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.reports__refusal {
+  flex: 1 1 100%;
+}
+
+@media (min-width: 640px) {
+  .reports__name {
+    flex: 0 1 auto;
+  }
+}
+
+/* D-750: link buttons draw bare at rest and underline on hover and focus. The .btn geometry is Button.css's. */
+.reports__header a.btn,
+.reports__actions a.btn {
+  text-decoration: none;
+}
+
+.reports__header a.btn:hover,
+.reports__header a.btn:focus-visible,
+.reports__actions a.btn:hover,
+.reports__actions a.btn:focus-visible {
+  text-decoration: underline;
+}

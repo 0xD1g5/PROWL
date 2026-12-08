@@ -1,0 +1,134 @@
+#!/bin/sh
+# Refuse to push any ref that carries capture data, by PATH or by CONTENT.
+#
+# fixtures/ holds a real war-driving capture: live BSSIDs, client MAC addresses,
+# and the GPS track of an actual route. It is gitignored and was purged from
+# refs/heads/main, and this hook is the standing backstop against it coming back
+# — whether as files (`git push --tags`, `git push --all`, or pushing a backup
+# ref by name would re-upload exactly those bytes) or as VALUES.
+#
+# (This header used to name refs/tags/engine-baseline, refs/tags/backup-before-
+# fixture-purge and refs/heads/backup-main as the refs still carrying the files.
+# Per the phase 01 records none of those three resolves any more; the guard is
+# kept unconditional rather than tied to named refs.)
+#
+# Two guards, because the first one alone was not enough:
+#
+#   1. PATH  — any fixtures/ entry in the pushed ref's tree, and (PUB-03) any
+#      capture file by extension, *.kismet or *.pcapng, at any depth. Both are
+#      gitignored too; this is the backstop for a forced add or a renamed folder.
+#   2. CONTENT — MAC-shaped and coordinate-shaped literals anywhere in the
+#      pushed ref's tree. Review finding CR-01: .gitignore, the history purge
+#      and guard 1 all keyed on the fixtures/ PATH, so identifiers copied by
+#      hand out of the capture into tracked source and planning records stepped
+#      around all three at once. Guard 2 closes that whole class.
+#
+# Guard 2 has two coordinate arms, and the second was added by phase 04 review
+# finding WR-01.
+#
+#   2a. A SINGLE high-precision decimal, six or more places. That is the shape a
+#       receiver emits and nothing else in this tree has.
+#   2b. A PAIR of one-or-more-decimal numbers on one line, the second signed.
+#       Arm 2a alone let three tracked files write the drive's location down in
+#       prose, rounded to one decimal: WR-01 recorded that rounding did not
+#       remove the disclosure, it removed the SCANNER'S ABILITY TO SEE IT. A
+#       lone "42.3" has no shape at all — it is indistinguishable from a version
+#       number or a percentage — so the arm keys on the PAIR, which is what a
+#       position actually is, and requires the sign to be a real minus by
+#       demanding the character before it be neither a digit nor a letter.
+#       Measured over HEAD at the time it was added: that requirement is what
+#       keeps "pytest-9.1", "ruff-0.16.1" and "3.11-vs-3.14" out, and the arm
+#       reports 0 false positives across the whole tree.
+#
+# WHAT GUARD 2 STILL CANNOT SEE, stated so nobody reads a green push as a clean
+# bill of health:
+#
+#   * A coordinate pair whose longitude is POSITIVE. Arm 2b keys on the sign.
+#   * A place NAME. A city has no shape whatsoever, exactly as an ESSID has
+#     none (README.md). WR-01's city name was removed by review, not by this
+#     hook, and only review can catch the next one.
+#   * A single rounded coordinate written without its partner.
+#
+# The rule those residuals leave to the author is the one in the refusal
+# message below: name the row by the property it exercises, not by the place.
+#
+# Install with `make hooks` (also run by `make setup`). Hooks are per-clone and
+# never travel with a fetch, so every new clone must install it again.
+#
+# Bypass deliberately with `git push --no-verify` if you ever genuinely mean to.
+
+status=0
+
+# Enumerated documentation values only. Anchored with $ because `git grep -o`
+# prints the MATCH last, so the filter must test the match, not the whole line —
+# a record line carrying both airodump's 0.000000 and a real address must not be
+# dropped whole.
+#
+# Do NOT "simplify" this into a locally-administered-bit test. The AP that
+# leaked in CR-01 is ITSELF locally administered, so a bit-based allowlist would
+# have let the original leak straight through.
+ALLOW=':(FF:FF:FF:FF:FF:FF|00:00:00:00:00:00|00:00:0C:11:22:33|0[26AE]:00:0C:11:22:33|0\.0+)$'
+
+# No path exclusions are needed: engine/data/manuf (2.6 MB, tracked) matches
+# neither pattern because its prefixes are three octets with mask suffixes. If a
+# future vendor-table update introduces six-octet masked prefixes, exclude that
+# one path (':!engine/data/manuf') — never loosen the regex.
+
+while read -r local_ref local_sha _remote_ref _remote_sha; do
+    # An all-zero local sha is a branch deletion: no tree to inspect.
+    case "$local_sha" in
+        *[!0]*) ;;
+        *) continue ;;
+    esac
+
+    short=$(git rev-parse --short "$local_sha")
+
+    carried=$(git ls-tree -r --name-only "$local_sha" -- fixtures 2>/dev/null)
+    if [ -n "$carried" ]; then
+        echo "pre-push: REFUSED $local_ref ($short) - contains capture data:" >&2
+        printf '%s\n' "$carried" | sed 's/^/    /' >&2
+        status=1
+    fi
+
+    # PUB-03: capture files by extension, wherever they sit, in any letter case
+    # (D-812). Paths only.
+    captures=$(git ls-tree -r --name-only "$local_sha" 2>/dev/null |
+        grep -iE '\.(kismet|pcapng)$')
+    if [ -n "$captures" ]; then
+        echo "pre-push: REFUSED $local_ref ($short) - contains capture files:" >&2
+        printf '%s\n' "$captures" | sed 's/^/    /' >&2
+        status=1
+    fi
+
+    # Report location only; never echo a matched value into the terminal.
+    leaked=$(git grep -I -n -o -E \
+        -e '([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}' \
+        -e '[0-9]{1,3}\.[0-9]{6,}' \
+        -e '[0-9]{1,3}\.[0-9]+[^0-9]{0,39}[^0-9A-Za-z]-[0-9]{1,3}\.[0-9]+' \
+        "$local_sha" -- . 2>/dev/null |
+        grep -v -E "$ALLOW" |
+        sed "s|^$local_sha:||" |
+        awk -F: '{ print $1 ":" $2 }' |
+        sort -u)
+    if [ -n "$leaked" ]; then
+        echo "pre-push: REFUSED $local_ref ($short) - capture identifiers in tracked files:" >&2
+        printf '%s\n' "$leaked" | sed 's/^/    /' >&2
+        status=1
+    fi
+done
+
+if [ "$status" -ne 0 ]; then
+    cat >&2 <<'MSG'
+
+Capture data (real BSSIDs, client MACs, GPS tracks) must not reach a code host.
+This includes identifiers copied out of the capture into tracked files: name the
+row by the rule it exercises, or derive the value at runtime.
+
+Push main by name instead:
+
+    git push origin main
+
+MSG
+fi
+
+exit "$status"

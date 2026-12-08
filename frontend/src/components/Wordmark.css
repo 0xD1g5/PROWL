@@ -1,0 +1,25 @@
+/*
+ * Wordmark -- 15-UI-SPEC Component Inventory 1 (D-01..D-06). Mobile-first.
+ * Tokens only; a literal here is a contract violation. This is the only component
+ * stylesheet allowed to name the brand tokens; the sole sighting point takes the Fix token.
+ */
+
+.wordmark {
+  display: block;
+  height: var(--brand-wordmark-h);
+  width: auto;
+}
+
+.wordmark__ink {
+  stroke: var(--brand-ink);
+}
+
+.wordmark__fix {
+  fill: var(--brand-fix);
+}
+
+@media (min-width: 640px) {
+  .wordmark {
+    height: var(--brand-wordmark-h-wide);
+  }
+}

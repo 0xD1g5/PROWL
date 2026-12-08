@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PROWL</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      Nothing here may reference a remote origin: no CDN font tag, no remotely-imported
+      stylesheet, no external link or script element. Offline capability is a hard project
+      constraint -- everything but map tiles must work with no network. Typography uses two
+      bundled font families, local files declared in src/styles/fonts.css, and fetches nothing.
+
+      This comment is deliberately worded without the literal URL-scheme and at-import
+      tokens the offline scan (V-21) greps for, so that the file documenting the rule does
+      not itself trip the check enforcing it.
+    -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

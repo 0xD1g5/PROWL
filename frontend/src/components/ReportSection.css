@@ -1,0 +1,152 @@
+/* ReportSection -- run view section blocks. Tokens only. */
+
+.report-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-xl);
+}
+
+.report-section + .report-section {
+  border-top: 1px solid var(--color-border);
+}
+
+.report-section__heading,
+.report-section__side-heading,
+.report-section__session-heading {
+  margin: 0;
+}
+
+/* D-693: section h3 at 20/600, side h4 at 14/600. */
+.report-section__heading {
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-head);
+}
+
+.report-section__side-heading {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+}
+
+.report-section__asof,
+.report-section__muted {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.report-section__notice {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.report-section__text {
+  margin: 0;
+  white-space: pre-wrap;
+  max-width: 72ch;
+}
+
+.report-section__asked > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+.report-section__canonical {
+  margin: 0;
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-section__side,
+.report-section__session,
+.report-section__posture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.report-section__subhead,
+.report-section__zero-heading,
+.report-section__side-tag {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.report-section__zero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.report-section__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+
+.report-section__cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .report-section__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-section__grid--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Cross-session compare section (20-19). No tint, no accent; warning colour on the glyph only. */
+.report-section__cross {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.report-section__cross p {
+  margin: 0;
+}
+
+.report-section__drives {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.report-section__drive {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.report-section__drive-letter {
+  width: 24px;
+  flex: none;
+  font-weight: var(--weight-semibold);
+}
+
+.report-section__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--color-ink);
+}
+
+.report-section__warning-glyph {
+  color: var(--color-warning);
+  font-weight: var(--weight-semibold);
+}
+
+.report-section__th {
+  text-align: left;
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}

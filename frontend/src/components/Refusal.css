@@ -1,0 +1,15 @@
+/*
+ * A transport failure -- no answer arrived, so there is no status and no server
+ * sentence. Deliberately NOT ErrorPanel chrome: this is not a refusal, and dressing it
+ * as one would imply the server said something it did not.
+ *
+ * Moved here from SessionList.css with the component (WR-06); the class is renamed
+ * from `session-list__transport` because it is no longer that route's element.
+ */
+.refusal-transport {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  font-weight: var(--weight-normal);
+  color: var(--color-ink);
+  margin: 0;
+}

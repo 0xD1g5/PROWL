@@ -1,0 +1,272 @@
+/*
+ * MapLegend (08-UI-SPEC § Legend). Tokens only; no accent, no semantic palette.
+ * z-index 1 is the stage stacking fix (A-08-7): the legend precedes the canvas in the DOM
+ * and both are absolutely positioned, so without an index the opaque canvas paints over
+ * it. The canvas keeps Leaflet's internal 400-1000 indices inside its own isolation
+ * context, so 1 is enough. Focus ring comes from global.css.
+ */
+
+.map-legend {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  z-index: 1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.map-legend[data-expanded="true"] {
+  width: var(--popover-w);
+  max-width: calc(100% - 2 * var(--space-sm));
+  max-height: calc(100% - var(--space-sm) - var(--space-2xl));
+  overflow-y: auto;
+}
+
+.map-legend[data-expanded="false"] {
+  width: auto;
+}
+
+.map-legend__heading {
+  margin: 0;
+}
+
+.map-legend__toggle {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-md);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  background: transparent;
+  border: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.map-legend__toggle:hover {
+  background: var(--color-surface-sunken);
+}
+
+.map-legend__chevron {
+  display: inline-block;
+  font-size: var(--text-head);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  color: var(--color-ink-muted);
+}
+
+.map-legend__toggle[aria-expanded="true"] .map-legend__chevron {
+  transform: rotate(90deg);
+}
+
+.map-legend__body {
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.map-legend__summary {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--color-ink);
+}
+
+.map-legend__note,
+.map-legend__privacy {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}
+
+.map-legend__rows {
+  display: grid;
+  grid-template-columns: var(--map-swatch) max-content 1fr;
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
+  align-items: baseline;
+  margin-top: var(--space-sm);
+}
+
+/* N-16 / D-771: each row is its own grid, so its figure track is sized to its own figure and the
+   text starts right after it, as the route-map and comparison-map artboards draw it. */
+.map-legend__row {
+  /* A <p>: under display: contents its UA margins painted nothing; as a grid they would add
+     14px above and below every row (measured on the built bundle), so the margin is 0. */
+  margin: 0;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--map-swatch) max-content 1fr;
+  column-gap: var(--space-sm);
+  align-items: baseline;
+}
+
+/* D-678 / D-728: every swatch draws on the light plate, in both themes, so a map-only
+ * colour keeps the contrast the light tiles give it. color-scheme: light makes the swatch's own
+ * light-dark() tokens (ink, neutral, surface halo) resolve to the light values the map uses. */
+.map-legend__swatch {
+  width: var(--map-swatch);
+  height: var(--map-swatch);
+  color-scheme: light;
+  background: var(--color-legend-plate);
+  border-radius: var(--radius-md);
+}
+
+/* D-774: the remainder rows keep the 24 px slot, so the count column and the row pitch hold, but
+ * draw no plate (S3 draws an indented count). */
+.map-legend__swatch--blank {
+  background: none;
+}
+
+/* m10 / D-807: the cluster swatch fills its whole 24 px with the surface colour twice, on the
+ * .ap-cluster wrapper and on its ring, which hides the plate in both themes. Both are hollow inside
+ * the legend only, so the plate shows through; the map's own cluster markers keep the base fills in
+ * RouteMap.css. */
+.map-legend__swatch .ap-cluster,
+.map-legend__swatch .ap-cluster__ring {
+  background: transparent;
+}
+
+/* N-16 / D-771: the tier swatches (measured, interpolated, native, other) carry no data-lens
+   attribute, so they painted var(--lens-c, neutral) slate; the artboards draw them ink. Declared on
+   the svg swatch container, so every lens swatch (whose own data-lens rule sets --lens-c on the
+   circle) keeps its colour. The cluster swatch is a span, not an svg: its ring fills with
+   var(--lens-c, surface), so it must not inherit this and stays the artboard's hollow dashed ring.
+   color-scheme: light on the swatch resolves the light ink in both themes. */
+svg.map-legend__swatch {
+  --lens-c: var(--color-ink);
+}
+
+.map-legend__fig {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.map-legend__text {
+  font-size: var(--text-body);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+/* S3 / G1-6: section titles are mono uppercase eyebrows. */
+.map-legend__section {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.map-legend__section-note {
+  grid-column: 1 / -1;
+  margin: var(--space-xs) 0 0;
+}
+
+.map-legend__group {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+/* Phase 19 comparison sections (D-465..D-470). */
+.map-legend__status-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto var(--map-swatch) 1fr auto auto;
+  column-gap: var(--space-sm);
+  align-items: center;
+  min-height: var(--touch-min);
+  cursor: pointer;
+}
+
+.map-legend__status-row input[type="checkbox"] {
+  accent-color: var(--color-ink);
+}
+
+/* XCK-04 / D-645: the outlier toggle. Same box as the status checkboxes; the disabled arm is
+ * aria-disabled, so the text keeps its colour and the row keeps its opacity. */
+.map-legend__outlier-row input[type="checkbox"] {
+  accent-color: var(--color-ink);
+}
+
+.map-legend__outlier-row--disabled,
+.map-legend__outlier-row--disabled .map-legend__text {
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.map-legend__status-swatch {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.map-legend__status-count {
+  text-align: end;
+}
+
+.map-legend__status-suffix {
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}
+
+.map-legend__drive {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-body);
+  color: var(--color-ink);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: start;
+  cursor: pointer;
+}
+
+.map-legend__drive[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.map-legend__drive[aria-pressed="true"] .map-legend__text {
+  color: var(--color-surface);
+}
+
+.map-legend__drive[aria-pressed="true"] .map-track {
+  stroke: var(--color-surface);
+}
+
+.map-legend__drive[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: var(--color-ink-muted);
+}
+
+.map-legend__drive-sample {
+  flex: none;
+}
+
+.map-legend__drive-letter {
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+}
+
+.map-legend__drive-note {
+  margin-inline-start: auto;
+  color: var(--color-ink-muted);
+}
+
+.map-legend__not-drawn {
+  grid-column: 1 / -1;
+  font-size: var(--text-body);
+}
+
+.map-legend__not-drawn-extra {
+  display: block;
+  margin-top: 0;
+}

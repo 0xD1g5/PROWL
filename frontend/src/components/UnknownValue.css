@@ -1,0 +1,33 @@
+/*
+ * UnknownValue -- the dimmed em-dash (D-09). See UnknownValue.tsx for the rule itself.
+ *
+ * CONTRAST NOTE (restated for G1-11).
+ *
+ * --color-ink-subtle on --color-surface-sunken measures 5.00:1 in light (G1-11, #6A6585)
+ * and 5.77:1 in dark, so it clears the 4.5:1 WCAG AA body floor in both themes. The
+ * stat-strip size (20px, weight 600) is no longer the condition of compliance, but the
+ * dash still inherits it so the layout does not shift.
+ *
+ * This pairing is LIVE, not hypothetical, and D-19 is what made it so. Research measured
+ * engine/ingest.py:109 writing `int(meta.get('airodump_restarts', 0) or 0)`, so a
+ * .meta-less session reported a false `0` restarts and the UnknownValue branch the
+ * UI-SPEC already required was UNREACHABLE. D-19 changed backend/queries.py::session_meta
+ * to return None, which means this em-dash now really renders inside the stat strip, on
+ * sunken, in this colour, for the `Restarts` and `GPS gaps` cells of every .meta-less
+ * session. An operator will see it.
+ *
+ * Any call site needing a stronger unknown marker may use --color-ink-muted (8.19:1 on
+ * sunken in light) instead.
+ */
+
+.unknown {
+  color: var(--color-ink-subtle);
+
+  /* Inherit both, so the em-dash occupies the same space as the value it replaces and
+   * the layout does not shift between a known and an unknown card. This is also how the
+   * 20px/600 stat-strip size reaches the dash at all: the constraint above depends on
+   * the dash INHERITING the large-text size rather than declaring one of its own. */
+  font-size: inherit;
+  font-family: inherit;
+  font-weight: inherit;
+}

@@ -1,0 +1,48 @@
+/*
+ * SessionList -- the composed route. Layout only; every component below owns its own
+ * chrome. Tokens only: a literal colour, size, radius or spacing value here would be a
+ * contract violation (see src/styles/tokens.css).
+ */
+
+.session-list {
+  display: flex;
+  flex-direction: column;
+  /* UI-SPEC's spacing scale puts --space-xl between the metric row and the list. */
+  gap: var(--space-xl);
+}
+
+.session-list__cards {
+  display: flex;
+  flex-direction: column;
+  /* Cards are a single column at every width: a session card is a wide,
+   * information-dense unit and a second column would force the name to truncate. */
+  gap: var(--space-lg);
+}
+
+/*
+ * A refetch triggered by invalidation -- which is what a successful upload does to
+ * /sessions -- dims the existing cards instead of replacing them with skeletons.
+ * The operator must never see their sessions vanish mid-upload and wonder whether the
+ * ingest destroyed them. The cards stay readable at 0.6; only the freshness is in
+ * question, not the content.
+ */
+.session-list__cards--stale {
+  opacity: 0.6;
+  /* No transition on the way IN: a fade would make a fast refetch flicker. */
+  transition: opacity 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-list__cards--stale {
+    transition: none;
+  }
+}
+
+/* The transport-failure rule moved to components/Refusal.css with its component (WR-06). */
+
+/* UI-SPEC section 5: the visible status line, Body in --color-ink-muted. */
+.session-list__status {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}

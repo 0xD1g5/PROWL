@@ -1,0 +1,68 @@
+/*
+ * ValueAnyOf -- the `is any of` disclosure (10.1-UI-SPEC § 5), modelled on ColumnPicker.css.
+ * Tokens only. Checkboxes paint INK, never the accent. No transition, no animation.
+ */
+
+.value-any-of {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.value-any-of__button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value-any-of__button[aria-expanded="true"] {
+  background: var(--color-surface-sunken);
+}
+
+.value-any-of__panel {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  z-index: 2;
+  width: var(--popover-w);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.value-any-of__fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.value-any-of__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-height: var(--query-list-h);
+  overflow-y: auto;
+}
+
+.value-any-of__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-min);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.value-any-of__checkbox {
+  width: var(--space-md);
+  height: var(--space-md);
+  margin: 0;
+  accent-color: var(--color-ink);
+}

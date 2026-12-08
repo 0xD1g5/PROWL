@@ -1,0 +1,127 @@
+/*
+ * MapPopup (08-UI-SPEC § Popup). Tokens only; no accent, no z-index, no focus rule
+ * (global.css supplies the ring). The popup renders INSIDE Leaflet's
+ * `.leaflet-popup-content`, so two leaflet.css rules reach it and each override is
+ * strictly more specific:
+ *  - `.leaflet-popup-content p` (0,1,1) is beaten by `.map-popup p.map-popup__heading`
+ *    and `.map-popup p.map-popup__note` (0,2,1); heading-to-list spacing comes from the
+ *    flex gap on `.map-popup`.
+ *  - `.leaflet-container a` (0,1,1) and 08-08's `.route-map__canvas.leaflet-container a`
+ *    (0,2,1) are beaten by `.map-popup .map-popup__entry a.map-popup__link` (0,3,1) and
+ *    its `:hover` (0,4,1). A (0,2,1) selector would tie with 08-08's and depend on
+ *    stylesheet load order, which a lazy route does not guarantee.
+ */
+
+.map-popup {
+  width: calc(var(--popover-w) - 2 * var(--space-md));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* First child clears Leaflet's close button. */
+.map-popup > :first-child {
+  padding-inline-end: var(--space-xl);
+}
+
+.map-popup p.map-popup__heading {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.map-popup p.map-popup__note {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}
+
+.map-popup__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-popup__list[role="region"] {
+  max-height: var(--map-popup-list-h);
+  overflow-y: auto;
+}
+
+.map-popup__entry {
+  padding-block: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.map-popup__entry + .map-popup__entry {
+  border-top: 1px solid var(--color-border);
+}
+
+.map-popup__ssid {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+.map-popup__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
+  margin: 0;
+}
+
+.map-popup__facts div {
+  display: contents;
+}
+
+.map-popup__facts dt {
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.map-popup__facts dd {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  overflow-wrap: anywhere;
+}
+
+.map-popup__vendor {
+  color: var(--color-ink-muted);
+}
+
+.map-popup__mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.map-popup__muted {
+  color: var(--color-ink-muted);
+}
+
+.map-popup .map-popup__entry a.map-popup__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.map-popup .map-popup__entry a.map-popup__link:hover {
+  color: var(--color-ink-muted);
+}
+
+/*
+ * D-753 / S3-D01: the shared .network-cell floor (NetworkTable.css) is nowrap with an
+ * ellipsis, so the Mobile sentence's min-content was the whole sentence and it overran the
+ * wrapper by 11 px. Inside the popup facts it wraps; the table's own rule is unchanged.
+ */
+.map-popup__facts dd .network-cell {
+  white-space: normal;
+  text-overflow: clip;
+}

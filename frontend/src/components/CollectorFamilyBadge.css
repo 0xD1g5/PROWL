@@ -1,0 +1,23 @@
+/*
+ * CollectorFamilyBadge -- UI-SPEC section 4, D-574.
+ *
+ * NEVER HUE ALONE. With all colour removed the four badge kinds still differ:
+ * family = no fill + solid dark border + upright sans; version = tinted fill + mono;
+ * classification = no fill + dashed border + sans, font-synthesis none (G1-13); integrity = tinted fill +
+ * leading glyph. CollectorFamilyBadge.test.tsx asserts on these declarations.
+ */
+
+.collector-family {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  font-family: var(--font-sans);
+  font-style: normal;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-ink-muted);
+}

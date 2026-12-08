@@ -1,0 +1,51 @@
+/*
+ * ThemeControl -- F4 (D-737): a bordered, rounded container; the pressed option is an
+ * inset rounded pill with its own border and ink text; unpressed options are plain text
+ * with no borders or joins. This stylesheet spends no accent; the keyboard focus ring is
+ * global.css's accent ring, a reserved use (D-677), the same as every other control (D-774).
+ * Tokens only.
+ */
+
+.theme-control {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs);
+  gap: var(--space-xs);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.theme-control__btn {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 0 var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.theme-control__btn[aria-pressed="true"] {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+
+/*
+ * D-738: on desktop the control is drawn at F4's size, about 40px overall, so it never raises
+ * the 93px desktop header, which the nav links set (D-739); a desktop-only exception to D-696. Phone keeps
+ * --touch-min above. 640px is the app's existing breakpoint (AppShell.css).
+ */
+@media (min-width: 640px) {
+  .theme-control__btn {
+    min-height: 0;
+    min-width: 0;
+    padding: var(--space-xs) var(--space-sm);
+  }
+}

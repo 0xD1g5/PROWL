@@ -1,0 +1,80 @@
+/*
+ * PqcChip -- 07.2-UI-SPEC § Color, the PQC chip palette (D-165).
+ *
+ * Geometry is SecurityChip.css's `.security-chip`, VERBATIM (D-90): the two chip columns
+ * are the same object in different colours, and the outline tone draws its edge as an
+ * inset box-shadow so the box stays exactly that size (a border would add 2px).
+ *
+ * Rule 1: no blue token in this file. Rule 2: the success token only in the success
+ * tone. The census in PqcChip.test.tsx strips comments and counts both. Tokens only; the
+ * measured ratios below live in the comments.
+ */
+
+.pqc-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+
+  /* `Quantum-vulnerable` wrapping inside a 40px row would break the row height. */
+  white-space: nowrap;
+}
+
+/* broken_today: broken without a quantum computer. */
+.pqc-chip--danger {
+  background: var(--color-danger-tint);
+  color: var(--color-danger); /* 5.91:1 on its tint in light, 5.95:1 in dark */
+}
+
+/* quantum_vulnerable: the bucket the product exists to flag. */
+.pqc-chip--warning {
+  background: var(--color-warning-tint);
+  color: var(--color-warning); /* 6.84:1 on its tint in light, 9.00:1 in dark */
+}
+
+/* quantum_weakened: the quiet majority. Not green (rule 2), not blue (rule 1), not amber
+ * (that erases the step to quantum_vulnerable), not neutral fill (that means Unknown).
+ * Ink on surface 17.74:1 in light, 17.22:1 in dark; the edge is 1.47:1 in light, 3.36:1 in dark, and decorative only
+ * (the label carries the fact). Zero blur, zero offset: an edge, not a shadow effect. */
+.pqc-chip--outline {
+  background: var(--color-surface);
+  color: var(--color-ink); /* 17.74:1 on surface in light, 17.22:1 in dark */
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+/* pqc_safe: the ONLY green in this column, and ref-drive holds 0 rows of it. */
+.pqc-chip--success {
+  background: var(--color-success-tint);
+  color: var(--color-success); /* 4.79:1 on its tint in light, 8.82:1 in dark */
+}
+
+/* unknown, and any bucket this build does not recognise. */
+.pqc-chip--neutral {
+  background: var(--color-neutral-tint);
+  color: var(--color-neutral); /* 6.87:1 on its tint in light, 6.43:1 in dark */
+}
+
+/* The ≈ NIST level cell's `— (none)` (07.2-UI-SPEC § 4, § Color): a KNOWN answer
+ * (Shor, or broken today), muted rather than dimmed like an UnknownValue. Lives here
+ * because PqcChip renders in every table row and in the detail section, so the class is
+ * loaded wherever the NIST value appears. --color-ink-muted is 9.01:1 on surface in light and 7.37:1 in dark. */
+.pqc-nist--none {
+  color: var(--color-ink-muted);
+}
+
+/* The PQ bits and ≈ NIST level cells' wrappers are the containing block for their
+ * `.visually-hidden` spoken form. Without it the absolute 1-pixel span's containing block
+ * is the viewport, the table scroll region's `overflow-x: auto` cannot clip it, and the
+ * PAGE scrolled sideways (UAT 07.3, 2026-10-01). Lives here because this file is loaded
+ * wherever both classes render, in the table and in the detail region. Relative with no
+ * offsets: no layout change. */
+.pqc-bits,
+.pqc-nist {
+  position: relative;
+}

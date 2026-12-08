@@ -1,0 +1,358 @@
+/*
+ * SessionCard -- UI-SPEC section 3 and section "Responsive". Mobile-first.
+ *
+ * NOTHING IN THIS FILE ELEVATES OR ACCENTS A CARD. No shadow in any state, no
+ * transform on hover, and no interactive accent: the cards are a scannable list of
+ * equals and the summary metric row is the page's focal point. Hover raises the border
+ * one step and that is the whole affordance. `SessionCard.test.tsx` asserts the
+ * absence of the first two against this file's text, because jsdom will not apply it.
+ */
+
+.session-card {
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.session-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* (a) Identity ------------------------------------------------------------- */
+
+/* Heading 20/600, one line, ellipsis. The full name is in the title attribute, so a
+ * truncated name is still recoverable without a layout that a long name can break. */
+.session-card__name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-head);
+  color: var(--color-ink);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Body 14/400 muted, with the FIGURES in mono. The separators and any prose stay sans:
+ * mono is this system's signal for a figure the operator compares card against card,
+ * and spending it on a middot would dilute that. */
+.session-card__meta {
+  margin-top: var(--space-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.session-card__when,
+.session-card__duration,
+.session-card__distance {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* (b) Badges --------------------------------------------------------------- */
+
+.session-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+/* (c) Stat strip ----------------------------------------------------------- */
+
+/* 3 columns on phone, 4 from 640px, 7 (one row) from 1024px. */
+.session-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.stat {
+  min-width: 0;
+}
+
+/* G1-6: the artboard draws stat labels as eyebrows -- mono, uppercase, 600, tracked.
+ * --color-ink-muted on --color-surface-sunken clears AA in both themes. */
+.stat__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+/*
+ * LOAD-BEARING: 20px at weight 600 is WCAG large text, and it is the condition under
+ * which --color-ink-subtle (the unknown marker) clears AA on --color-surface-sunken at
+ * 4.39:1. That pairing is live after D-19 -- every .meta-less session renders it for
+ * Restarts and GPS gaps. Shrinking this size or dropping the weight to 400 breaks AA
+ * for a state the operator will really see. See UI-SPEC's Color section.
+ */
+.stat__value {
+  margin-top: var(--space-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-head);
+  color: var(--color-ink);
+}
+
+/*
+ * `⊘ no GPS track` (D-12). Body size and sans, because it is a STATE and not a figure
+ * -- mono at 20px would present it as something to compare against the percentages on
+ * the cards above and below it. --color-neutral is 7.56:1 on white and comfortably
+ * clear on sunken, so dropping out of the large-text rule costs nothing here; the
+ * unknown marker, which does depend on that rule, never renders in this cell.
+ */
+.stat__value--state {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+  color: var(--color-neutral);
+}
+
+/*
+ * The line under `% located` (D-575). Body 14 at weight 400 on --color-surface-sunken:
+ * --color-ink-muted clears 6.87:1 there. NEVER the subtle ink token (4.39:1, which clears AA only
+ * under the large-text rule, which 14px/400 does not satisfy). It wraps, never truncates.
+ */
+.stat__denominator {
+  margin-top: var(--space-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.stat__figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* (c1) Remainder line (D-577): informational, never warning paint. */
+.session-card__remainder {
+  margin: var(--space-sm) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+/* (c1b) Track cross-check (XCK-02): two plain lines, one paint for every verdict. */
+.session-card__crosscheck {
+  margin-top: var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.session-card__crosscheck p {
+  margin: 0;
+}
+
+.session-card__crosscheck p + p {
+  margin-top: var(--space-xs);
+}
+
+.session-card__crosscheck-lead {
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+}
+
+/* (d) Actions -------------------------------------------------------------- */
+
+/* Stacked full-width on phone; side by side from 640px. The .btn classes come from
+ * Button.css, including the focus ring -- these are links wearing the secondary button
+ * chrome, not a second implementation of it. */
+.session-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.session-card__actions .btn {
+  text-decoration: none;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .session-card__stats {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-sm);
+  }
+
+  .session-card__actions {
+    flex-direction: row;
+  }
+
+  .session-card__actions .btn {
+    width: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .session-card__stats {
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--space-sm);
+  }
+}
+
+/* (c2) Data-quality note (D-347). Warned-note paint, no shadow/elevation/accent. */
+.session-card__note {
+  margin: var(--space-md) 0 0;
+  padding: 0 var(--space-sm);
+  background: var(--color-warning-tint);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.session-card__note-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+a.session-card__note-link:hover {
+  color: var(--color-ink-muted);
+}
+
+.session-card__note-glyph {
+  margin-right: var(--space-xs);
+  color: var(--color-warning);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* Phase 17: identity row, key line, quiet controls, inline rename (D-415, D-416, D-418). */
+
+.session-card--selected {
+  border-color: var(--color-ink-muted);
+}
+
+.session-card__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.session-card__identity .session-card__name {
+  min-width: 0;
+}
+
+.session-card__select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  flex: none;
+}
+
+.session-card__select input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-ink);
+}
+
+.session-card__key {
+  margin: var(--space-xs) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--weight-normal);
+  color: var(--color-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-card__quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-sm);
+  background: transparent;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.session-card__quiet:hover {
+  color: var(--color-ink);
+}
+
+@media (min-width: 640px) {
+  .session-card__quiet--first {
+    margin-left: auto;
+  }
+}
+
+.session-card__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.session-card__rename-input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.session-card__hint {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--text-label);
+  color: var(--color-ink-muted);
+}
+
+.session-card__refusal {
+  flex: 1 1 100%;
+}
+
+@media (max-width: 639px) {
+  .session-card__rename-input {
+    flex-basis: 100%;
+  }
+}

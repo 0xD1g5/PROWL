@@ -1,0 +1,47 @@
+/* ErrorPanel -- UI-SPEC section 7. */
+
+.error-panel {
+  background: var(--color-danger-tint);
+  /* 1px --color-danger at 30% alpha. `color-mix` rather than a hand-mixed hex so the
+     border stays derived from the token: changing --color-danger changes both. */
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+}
+
+.error-panel__heading {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-danger);
+}
+
+.error-panel__glyph {
+  margin-right: var(--space-xs);
+}
+
+.error-panel__message {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  /* The server's sentences are long and contain no spaces this can break on safely
+     other than the real ones. Wrap, never clip: a truncated refusal is a paraphrased
+     refusal by another mechanism (D-15). */
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.error-panel__operand {
+  margin: var(--space-sm) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+  overflow-wrap: break-word;
+}
+
+.error-panel__actions {
+  margin-top: var(--space-md);
+}

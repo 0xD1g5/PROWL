@@ -1,0 +1,31 @@
+/* ReportQueryTable -- only what differs from the query results. Tokens only. */
+
+.report-query {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.report-query__readout,
+.report-query__note,
+.report-query__sort {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.report-query__figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.report-query__cap {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.report-query__arm {
+  margin: 0;
+  color: var(--color-ink-muted);
+  max-width: 72ch;
+}

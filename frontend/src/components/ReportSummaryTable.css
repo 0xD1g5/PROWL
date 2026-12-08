@@ -1,0 +1,67 @@
+/* ReportSummaryTable -- UI-SPEC § 6. Tokens only. */
+
+.report-summary {
+  min-width: 0;
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.report-summary__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.report-summary__table th,
+.report-summary__table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: baseline;
+}
+
+.report-summary__table tr:last-child th,
+.report-summary__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-summary__label {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.report-summary__value {
+  text-align: right;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+}
+
+.report-summary__value--mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-summary__reason {
+  margin-left: var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+/* N-14 / D-771: each label takes one line, as the S6 artboard draws it. Scoped to 640px and up:
+   at 390 the no-wrap labels widened the table past its container (scrollWidth 383 against
+   356), so the phone keeps the wrapping label column. */
+@media (min-width: 640px) {
+  .report-summary__label {
+    white-space: nowrap;
+  }
+}

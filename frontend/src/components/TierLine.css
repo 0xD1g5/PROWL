@@ -1,0 +1,31 @@
+/* The tier line's own paint (A-08-4). Tokens only. */
+
+/* BSSIDs, MACs, power and the error radius: figures the operator compares. */
+.network-detail__mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* `interpolated ±Nm` -- the only warning paint in the phase; both spans inherit it. */
+.network-detail__tier--warning {
+  color: var(--color-warning);
+}
+
+/* The native tier glyph (U+25C6, D-570): same font, size and weight as the word beside it,
+   in ink. No new token. */
+.tier-line__glyph {
+  font: inherit;
+  color: var(--color-ink);
+}
+
+/* "(untested)" after a native radius whose fix was not tested itself (XCK-03, D-642). */
+.tier-line__untested {
+  color: var(--color-ink-muted);
+}
+
+/* The device's own basis sentence under the tier value (D-637). Muted, never subtle at 14px. */
+.tier-line__basis {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--color-ink-muted);
+}

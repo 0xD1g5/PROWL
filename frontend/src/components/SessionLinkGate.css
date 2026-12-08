@@ -1,0 +1,52 @@
+/* SessionLinkGate -- UI-SPEC section 6. Panel for the Deleted page, interstitial and unknown link. */
+
+.session-link__panel {
+  max-width: var(--dialog-w);
+  margin: var(--space-2xl) auto;
+  padding: var(--space-2xl) var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.session-link__heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-head);
+  color: var(--color-ink);
+}
+
+.session-link__heading:focus {
+  outline: none;
+}
+
+.session-link__body {
+  margin: var(--space-md) 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.session-link__key {
+  font-family: var(--font-mono);
+}
+
+.session-link__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.session-link__loading,
+.session-link__note {
+  margin: var(--space-md) 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}

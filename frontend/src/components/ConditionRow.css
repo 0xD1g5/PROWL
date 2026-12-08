@@ -1,0 +1,159 @@
+/*
+ * ConditionRow -- one line of the query builder (10.1-UI-SPEC § 4). Select and input
+ * chrome is the FilterBar's. Tokens only: no size literal. Below 40em the controls stack.
+ * The refused paint is an inset rule, not a border, so nothing shifts.
+ */
+
+.condition-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.condition-row--refused {
+  box-shadow: inset 2px 0 0 var(--color-danger);
+}
+
+.condition-row__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.condition-row__connector {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: var(--query-prefix-w);
+  min-height: var(--control-h);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.condition-row__refused {
+  color: var(--color-danger);
+}
+
+.condition-row__select,
+.condition-row__input {
+  height: var(--control-h);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+}
+
+.condition-row__select {
+  cursor: pointer;
+}
+
+.condition-row__select--field {
+  width: var(--query-field-w);
+}
+
+.condition-row__select--op {
+  width: var(--query-op-w);
+}
+
+/* A refused row's Operator select sizes to its widest option, so `Not an operator for
+ * this field` is not clipped (11 D-303, R-11-16; 10.1-18 raised item 3). The floor is the
+ * normal width, so the select never shrinks; the ceiling is the line. Non-refused rows
+ * keep --query-op-w, and no option text changes. */
+.condition-row--refused .condition-row__select--op {
+  width: auto;
+  min-width: var(--query-op-w);
+  max-width: 100%;
+}
+
+.condition-row__select[aria-invalid="true"],
+.condition-row__input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.condition-row__value {
+  display: flex;
+  flex: 1 1 var(--query-value-min);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: var(--query-value-min);
+}
+
+.condition-row__value > .condition-row__input,
+.condition-row__value > .condition-row__select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.condition-row__word {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.condition-row__remove {
+  margin-inline-start: auto;
+}
+
+.condition-row__hints {
+  margin-inline-start: calc(var(--query-prefix-w) + var(--space-sm));
+}
+
+.condition-row__hint {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.condition-row__hint--bad {
+  color: var(--color-danger);
+}
+
+@media (max-width: 40em) {
+  .condition-row__select--field {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .condition-row__select--op,
+  .condition-row__value {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Restated for the refused row: its rule above outranks the one-class selector, and
+   * the phone stack keeps every operator select at the full line (11 D-303). */
+  .condition-row--refused .condition-row__select--op {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .condition-row__remove {
+    margin-inline-start: auto;
+  }
+
+  .condition-row__hints {
+    margin-inline-start: 0;
+  }
+}

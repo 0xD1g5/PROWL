@@ -1,0 +1,13 @@
+# PROWL self-AP allowlist (D-712). Copy this file to self_aps.txt at the repository root
+# and list your own access points (your van, phone hotspot, travel router): one ESSID per
+# line, exactly as broadcast, case and spaces included. Each name is 1 to 32 bytes of
+# UTF-8 with no control or format characters.
+#
+# Every ingest (the CLI and the upload API) adds these names to the database's
+# self_ap_allowlist before the engine runs, and the engine flags matching networks
+# is_self so they can be hidden. Names are only ever added, never removed.
+#
+# self_aps.txt is gitignored: your own network names never leave this machine. Lines
+# starting with # and blank lines are ignored. The names below are invented examples.
+PROWL-EXAMPLE-Van
+PROWL-EXAMPLE-Hotspot

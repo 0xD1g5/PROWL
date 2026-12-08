@@ -1,0 +1,288 @@
+/* CompareHeader and ComparabilityBlock (Phase 19, UI-SPEC sections 2 and 3). */
+/* Warning rows use the warning tint; the warning sign is U+26A0. No accent, no danger. */
+
+.compare-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.compare-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* D-750: the view-switch link button is bare at rest, underlined on hover and focus. */
+.compare-header__top a.btn {
+  text-decoration: none;
+}
+
+.compare-header__top a.btn:hover,
+.compare-header__top a.btn:focus-visible {
+  text-decoration: underline;
+}
+
+.compare-header__heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-head);
+  color: var(--color-ink);
+}
+
+.compare-header__heading:focus {
+  outline: none;
+}
+
+.compare-header__drives {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-header__drive {
+  display: grid;
+  grid-template-columns: 5rem 24px 1fr auto;
+  align-items: center;
+  column-gap: var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink);
+}
+
+.compare-header__caption,
+.compare-header__letter {
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.compare-header__links {
+  display: inline-flex;
+}
+
+.compare-header__reason {
+  grid-column: 3 / -1;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.compare-header__key {
+  font-family: var(--font-mono);
+}
+
+.compare-header__when {
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 639px) {
+  .compare-header__drive {
+    grid-template-columns: 24px 1fr;
+  }
+
+  .compare-header__caption {
+    grid-column: 1 / -1;
+  }
+
+  .compare-header__links {
+    grid-column: 2;
+  }
+
+  .compare-header__reason {
+    grid-column: 2;
+  }
+}
+
+.compare-comparability {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.compare-comparability__radius {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}
+
+.compare-comparability__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-comparability__row {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-warning-tint);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink);
+}
+
+.compare-comparability__glyph {
+  font-weight: var(--weight-semibold);
+  color: var(--color-warning);
+}
+
+/* Phase 20 radius stops: the randomized-control geometry as native radios (D-489). Ink
+   filled when checked, never an accent. */
+.radius-stops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.radius-stops__caption {
+  float: left;
+  padding: 0;
+  margin-inline-end: var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.radius-stops__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.radius-stops__stop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.radius-stops__stop + .radius-stops__stop {
+  margin-inline-start: -1px;
+}
+
+.radius-stops__stop:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+
+.radius-stops__stop:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+.radius-stops__stop:hover:not(:has(:checked)) {
+  background: var(--color-surface-sunken);
+}
+
+.radius-stops__stop:has(:checked) {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
+  position: relative;
+  z-index: 1;
+}
+
+.radius-stops__stop:has(:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.radius-stops__input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.radius-stops__figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+}
+
+@media (max-width: 640px) {
+  .radius-stops__group {
+    flex-wrap: wrap;
+    row-gap: var(--space-xs);
+  }
+}
+
+.compare-comparability__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}
+
+/* m12 (D-803): the stops and the unit are one flex item, so the control can wrap between the
+   unit and the note but never between the last stop and the unit. When the stops wrap on a
+   phone the unit sits on the last stop row: bottom-aligned, one stop tall, text centred. */
+.compare-comparability__stops {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.compare-comparability__unit {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+/* Where the caption already sits above the stops (a phone), take it out of the float so the
+   fieldset is only as wide as the stops and the unit hugs the last stop instead of the far edge. */
+@media (max-width: 450px) {
+  .compare-comparability__stops .radius-stops__caption {
+    float: none;
+    margin-inline-end: 0;
+  }
+}
+
+/* m12 (D-781): the default note never breaks inside itself, so "(default 150 m)" and its
+   unit stay whole when the control wraps on a phone. The text node is unchanged. */
+.compare-comparability__note {
+  white-space: nowrap;
+}
+
+.compare-comparability__recomputing {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--color-ink-muted);
+}

@@ -1,0 +1,97 @@
+/*
+ * Button -- UI-SPEC section 10 and the Accessibility floor. Three variants, no others.
+ * Every value here is a token; a literal in a component stylesheet is a contract
+ * violation, not a shortcut.
+ */
+
+.btn {
+  /* --control-h is the VISUAL height. --touch-min (44px) is the HIT AREA, required at
+   * every breakpoint and not only on phone: BUILD-SPEC 8.3 mandates field use. The two
+   * are separate tokens precisely so the hit area can exceed the visual height without
+   * the button growing. */
+  height: var(--control-h);
+  min-height: var(--touch-min);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+
+  /* Body size at weight 600. UI-SPEC's typography table names this pairing explicitly
+   * so it does not read as a mistake against Body's default weight of 400. */
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+
+  cursor: pointer;
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent); /* light white on #3B6FE0 4.63:1; dark #0D0124 on #7FA6FF 8.41:1 */
+  border: none;
+}
+
+.btn--primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-accent-hover);
+}
+
+.btn--secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+}
+
+.btn--secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-surface-sunken);
+}
+
+/* danger (10.1-UI-SPEC A-10.1-2): outlined danger, never an accent; only the query view's
+ * Delete query and Replace confirmations use it. Geometry, focus ring and the disabled
+ * rule are shared with the other variants. */
+.btn--danger {
+  background: var(--color-surface);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.btn--danger:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-danger-tint);
+}
+
+/* Focus is ALWAYS visible. Suppressing the outline -- with or without a replacement
+ * indicator -- must not appear anywhere under frontend/src, and a repo-wide grep
+ * enforces that. This comment deliberately does NOT spell the suppressing declaration
+ * out, for the same reason tokens.css avoids the literal strings the offline scan
+ * searches for: the text documenting a rule must not itself trip the check enforcing
+ * it. :focus-visible
+ * rather than :focus so a pointer click does not paint a ring the mouse user did not
+ * ask for, while every keyboard focus does get one. */
+.btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* D-750 (D-768): a link button (a.btn) draws bare at rest and underlines on hover and
+ * focus, like the session list's upload link. Scoped to anchors, so a non-link button keeps
+ * its current text-decoration in every state. */
+a.btn {
+  text-decoration: none;
+}
+
+a.btn:hover,
+a.btn:focus-visible {
+  text-decoration: underline;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  /* No button in this phase is ever disabled -- UI-SPEC 3(d): the card's two actions are
+   * "both always enabled and never hidden even though the destinations are placeholders
+   * this phase". This rule exists so that if a later phase does disable one, it reads as
+   * disabled rather than merely unresponsive. */
+  cursor: not-allowed;
+  opacity: 0.6;
+}

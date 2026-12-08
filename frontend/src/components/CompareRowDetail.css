@@ -1,0 +1,70 @@
+/*
+ * The comparison row's expanded evidence (D-462). TOKENS ONLY. No accent, hover or transition.
+ * The surface is the caller's detail cell; UnknownValue stays legible there.
+ */
+
+.compare-row-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+
+.compare-row-detail__drives {
+  display: grid;
+  grid-template-columns: max-content max-content 1fr;
+  column-gap: var(--space-md);
+  row-gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-row-detail__drive {
+  display: contents;
+}
+
+.compare-row-detail__letter {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+}
+
+.compare-row-detail__name {
+  color: var(--color-ink-muted);
+}
+
+.compare-row-detail__mono {
+  font-family: var(--font-mono);
+}
+
+.compare-row-detail__line {
+  margin: 0;
+}
+
+.compare-row-detail__line--notcomparable {
+  color: var(--color-ink-muted);
+}
+
+.compare-row-detail__link {
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+}
+
+.compare-row-detail__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin: 0;
+}
+
+.compare-row-detail__facts dt {
+  color: var(--color-ink-muted);
+}
+
+.compare-row-detail__facts dd {
+  margin: 0;
+}
+
+.compare-row-detail__muted {
+  color: var(--color-ink-muted);
+}

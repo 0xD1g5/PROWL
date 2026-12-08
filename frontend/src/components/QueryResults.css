@@ -1,0 +1,89 @@
+/*
+ * QueryResults -- only what differs from the network table (10.1 UI-SPEC section 11).
+ * The grid, head, sort button and cell geometry come from NetworkTable.css. Tokens only.
+ */
+
+.query-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.query-results__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.query-results__heading {
+  margin: 0;
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-head);
+}
+
+.query-results__readout {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.query-results__disclosure {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-ink-muted);
+}
+
+.query-results__figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.query-results__refused {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.query-results__blast {
+  margin: 0;
+  max-width: 72ch;
+}
+
+/* Rows meet the touch target; they are not clickable, so no pointer cursor. */
+.query-results .query-results__row {
+  height: var(--touch-min);
+  cursor: default;
+}
+
+/* D-695: the sorted caret is the shared accent caret from NetworkTable.css (the
+   sorted-column indicator in the accent budget); no local override. */
+
+/* A header with no server sort is plain text at the button's geometry. */
+.query-results__plain-head {
+  cursor: default;
+}
+
+/* N-12 / D-771: the Session link is a full 44px hit area, so the cell that holds it takes no
+   block padding and the link sets the row pitch (the artboard's 44px). Other cells keep
+   --space-sm. */
+.query-results .network-table__td:has(> .query-results__session) {
+  padding-block: 0;
+}
+
+/* The Session link: ink, underlined, a full touch-height hit area. */
+.query-results__session {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--color-ink);
+  text-decoration: underline;
+  min-width: 0;
+}
+
+.query-results__session-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

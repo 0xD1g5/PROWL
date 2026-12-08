@@ -1,0 +1,54 @@
+PROWL
+Copyright (C) the PROWL authors
+
+SPDX-License-Identifier: GPL-3.0-or-later
+
+PROWL is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. The full text is in the file LICENSE.
+
+The PROWL name and logo are not licensed for use as another project's branding. The brand files
+(docs/brand/*.svg and frontend/public/favicon.svg) are PROWL's own and are under the licence
+above; the name is reserved.
+
+PROWL includes or redistributes the third-party material below. Each item keeps its own terms.
+
+
+engine/data/manuf
+  Origin:   Vendor prefix table derived from Wireshark's manuf-data.c, which is generated from
+            the IEEE OUI, MA-M, MA-S, CID and IAB registries. Wireshark is by Gerald Combs and
+            contributors.
+  Licence:  GPL-2.0-or-later. A "version 2 or later" licence is compatible with GPL-3.0, so the
+            file can be distributed with PROWL under GPL-3.0-or-later. The file is used as is.
+
+
+Fonts: Instrument Sans and JetBrains Mono
+  Origin:   Instrument Sans, by The Instrument Sans Project Authors
+            (https://github.com/Instrument/instrument-sans). JetBrains Mono, by The JetBrains
+            Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). The files here are
+            Latin subsets in woff2 format.
+  Licence:  SIL Open Font License 1.1 (OFL-1.1) for both families.
+  Paths:    docs/design/fonts/instrument-sans/   (with its OFL.txt)
+            docs/design/fonts/jetbrains-mono/    (with its OFL.txt)
+            frontend/src/assets/fonts/           (the same four woff2 files, bundled into the
+                                                  built app; the licence text is not repeated
+                                                  there and is the OFL.txt files named above)
+
+
+US state boundaries
+  Path:     backend/data/us_states_500k.geojson.gz (and its manifest)
+  Origin:   U.S. Census Bureau cartographic boundary file, 1:500,000.
+  Terms:    Not copyrighted; free to use; acknowledgement must be given to the U.S. Census Bureau
+            as the source. Acknowledged here.
+
+
+Map imagery in the screenshots
+  Path:     docs/screenshots/
+  Origin:   Map tiles rendered from OpenStreetMap data, shown with the CARTO Positron basemap.
+  Credit:   (c) OpenStreetMap contributors, (c) CARTO. OpenStreetMap data is available under the
+            Open Database Licence (ODbL).
+
+
+Dependencies
+  The npm and Python dependencies are not included in this repository. They are installed from
+  frontend/package-lock.json and pyproject.toml when you set PROWL up, each under its own licence.

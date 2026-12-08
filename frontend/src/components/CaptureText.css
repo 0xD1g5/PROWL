@@ -1,0 +1,9 @@
+/*
+ * CaptureText -- the visible escape token (D-368). Tokens only; no colour literal in any
+ * declaration. The token sits at the muted ink so it reads as the operator's clue without
+ * competing with the name: --color-ink-muted is 9.01:1 on surface in light, 7.37:1 in dark.
+ */
+
+.capture-text__esc {
+  color: var(--color-ink-muted); /* 9.01:1 on surface in light, 7.37:1 in dark */
+}

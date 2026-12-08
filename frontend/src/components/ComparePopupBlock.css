@@ -1,0 +1,79 @@
+/*
+ * ComparePopupBlock (19-UI-SPEC 6e). Tokens only; ink and ink-muted, no hue.
+ * Rendered inside Leaflet's popup content, so paragraph selectors carry the
+ * `.map-popup` prefix to beat `.leaflet-popup-content p`.
+ */
+
+.map-popup .map-popup__compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-body);
+}
+
+.map-popup .map-popup__compare p {
+  margin: 0;
+}
+
+.map-popup__compare-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.map-popup__compare-word {
+  font-weight: var(--weight-semibold);
+}
+
+.map-popup__compare-meaning {
+  color: var(--color-ink-muted);
+}
+
+.map-popup__compare-drives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.map-popup__compare-seen {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.map-popup__compare-notseen {
+  color: var(--color-ink-muted);
+}
+
+.map-popup .map-popup__compare p.map-popup__compare-reason {
+  color: var(--color-ink-muted);
+}
+
+.map-popup .map-popup__compare p.map-popup__compare-notcomparable {
+  color: var(--color-ink-muted);
+}
+
+/* D-693: the popup column is 224 px; wrap between glyph-plus-chip runs, never inside one. */
+.map-popup .map-popup__compare-change .security-change {
+  white-space: normal;
+  flex-wrap: wrap;
+}
+
+/*
+ * H-S8-01 (D-768): the 29-14 rule above has one flex item to wrap (the run), so it wrapped
+ * nothing. Let the run itself break between its items (prefix, chip, arrow, chip, direction),
+ * and keep the direction (glyph plus word) whole. Popup only: SecurityChangeMark.css is
+ * unchanged, so the table cell, row detail and report keep their one-line run.
+ */
+.map-popup .map-popup__compare-change .security-change__run {
+  flex-wrap: wrap;
+}
+
+.map-popup .map-popup__compare-change .security-change__direction {
+  white-space: nowrap;
+}

@@ -1,0 +1,75 @@
+/*
+ * SecurityChip -- 06-UI-SPEC section 5 (TBL-04, D-87, D-89, D-90).
+ *
+ * NEVER HUE ALONE, stated as a falsifiable claim: all eight labels are pairwise distinct
+ * strings -- WEP / Open / WPA / WPA2 / WPA3 / WPA3-transition / Enterprise / Unknown --
+ * so strip every colour from the page and no chip becomes any other chip. WEP and Open
+ * additionally carry a glyph. WPA, WPA2 and WPA3 share a colour and are separated by a
+ * single character each, which is why they are never abbreviated, never truncated and
+ * never allowed to wrap; the nowrap rule below is part of that claim, not cosmetics.
+ *
+ * D-90: the geometry is IntegrityBadge.css's, VERBATIM. The two chips are the same object
+ * in two colours, and no second chip shape enters a design system one phase old.
+ *
+ * This file CONSUMES tokens.css's "Semantic data palette", which was written in Phase 5
+ * for exactly these chips. It declares no token and edits none. No colour, size, radius or
+ * spacing literal appears in any declaration -- the measured ratios below live only in the
+ * measured-ratio comments, where they record what was measured against what.
+ */
+
+.security-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+
+  /* The one addition to IntegrityBadge's geometry. `WPA3-transition` wrapping to two
+   * lines inside a 40px row would break the row height, and a wrapped `WPA3-` /
+   * `transition` is also the one way the greyscale claim above could fail. */
+  white-space: nowrap;
+}
+
+/* WEP. The weakest class an AP can advertise, and the glyph carries it without colour. */
+.security-chip--danger {
+  background: var(--color-danger-tint);
+  color: var(--color-danger); /* 5.91:1 on its tint in light, 5.95:1 in dark */
+}
+
+/* Open. Warning, not danger: an open network is a configuration, not a broken cipher. */
+.security-chip--warning {
+  background: var(--color-warning-tint);
+  color: var(--color-warning); /* 6.84:1 on its tint in light, 9.00:1 in dark */
+}
+
+/* WPA, WPA2 and WPA3 (D-87). Green here means "this is fine". */
+.security-chip--success {
+  background: var(--color-success-tint);
+  color: var(--color-success); /* 4.79:1 on its tint in light, 8.82:1 in dark */
+}
+
+/* WPA3-transition and Enterprise. The -strong variant and NOT --color-data-blue: the
+ * pair exists for this distinction, G1-3 puts the FILL at 8.72:1 and the text variant at 10.36:1 on white, and these chips are text on a tint (D-90).
+ *
+ * --color-accent is never used for a security chip. BUILD-SPEC 8.2 and TBL-04 both write
+ * "blue (accent)"; tokens.css permanently split those two words in Phase 5 so a security
+ * chip and a button could not read as the same semantic. The chip is blue exactly as the
+ * wireframe says -- a naming reconciliation recorded in 05-UI-SPEC.md, not a colour
+ * change. */
+.security-chip--data-blue {
+  background: var(--color-data-blue-tint);
+  color: var(--color-data-blue-strong); /* G1-3: 9.52:1 on its tint in light, 10.30:1 in dark */
+}
+
+/* Unknown (D-87) -- a REAL stored value on 145 ref-drive rows, never an absence. Neutral and
+ * NOT amber: an unclassifiable privacy string is a property of the capture, not a danger,
+ * and amber would accuse 145 networks of being open when nothing measured them as open. */
+.security-chip--neutral {
+  background: var(--color-neutral-tint);
+  color: var(--color-neutral); /* 6.87:1 on its tint in light, 6.43:1 in dark */
+}

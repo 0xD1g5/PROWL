@@ -1,0 +1,208 @@
+/* Report editor -- 10.2-UI-SPEC § 2. Tokens only. */
+
+.report-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.report-editor__back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+  /* D-759: bare at rest, underlined on hover and focus (the D-750 rule). */
+  text-decoration: none;
+}
+
+.report-editor__back:hover,
+.report-editor__back:focus-visible {
+  text-decoration: underline;
+}
+
+.report-editor__heading,
+.report-editor__sections-heading {
+  margin: 0;
+  font-size: var(--text-head);
+  line-height: var(--lh-head);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.report-editor__panel,
+.report-section-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  min-width: 0;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.report-editor__field,
+.report-section-editor__field,
+.report-section-editor__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.report-section-editor__body {
+  gap: var(--space-md);
+}
+
+.report-editor__label,
+.report-section-editor__legend {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.report-editor__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--touch-min);
+  min-width: var(--query-value-min);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+}
+
+.report-editor__textarea {
+  padding: var(--space-sm);
+  resize: vertical;
+}
+
+.report-editor__input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.report-editor__hint,
+.report-editor__sentence {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}
+
+.report-editor__sentence {
+  color: var(--color-ink);
+}
+
+.report-editor__hint a {
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.report-editor__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.report-section-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.report-section-editor--refused {
+  box-shadow: inset 2px 0 0 var(--color-danger);
+}
+
+.report-section-editor__refused {
+  color: var(--color-danger);
+}
+
+.report-section-editor__counter {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.report-section-editor__counter--over {
+  color: var(--color-danger);
+}
+
+.report-editor__add,
+.report-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.report-editor__offer,
+.report-editor__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.report-editor__commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 640px) {
+  .report-editor__panel,
+  .report-section-editor {
+    padding: var(--space-lg);
+  }
+}
+
+@media (max-width: 639px) {
+  .report-editor__input {
+    min-width: 0;
+  }
+
+  .report-editor__add > .btn,
+  .report-editor__commands > .btn {
+    width: 100%;
+  }
+
+  .report-editor__commands {
+    flex-direction: column;
+  }
+}
+
+/* WR-09: stored content the editor cannot show (the 10.2 inline notice idiom). */
+.report-editor__lossy {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-tint);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+/* D-750: link buttons draw bare at rest and underline on hover and focus. The .btn geometry is Button.css's. */
+.report-editor__commands a.btn {
+  text-decoration: none;
+}
+
+.report-editor__commands a.btn:hover,
+.report-editor__commands a.btn:focus-visible {
+  text-decoration: underline;
+}

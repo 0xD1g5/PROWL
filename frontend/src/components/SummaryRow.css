@@ -1,0 +1,81 @@
+/*
+ * SummaryRow -- UI-SPEC section 2 and section "Responsive".
+ *
+ * Mobile-first: the 2x2 phone grid is the base rule and the four-across laptop grid is
+ * the media-query override, matching the rest of this frontend's CSS.
+ */
+
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  /* N-11 / D-771: the S1 phone artboard draws UNIQUE CLIENTS 72 px under SESSIONS, so the row
+     gap is --space-md (73.7 px measured) while the column gap stays --space-xl. */
+  row-gap: var(--space-md);
+  column-gap: var(--space-xl);
+
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.metric {
+  min-width: 0;
+}
+
+/* G1-6: eyebrow -- mono, uppercase, 600, tracked, muted ink on surface. */
+.metric__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+/*
+ * Display, mono, tabular. These are the only four values on the page at 28px, which is
+ * how the metric row wins the focal point of the populated state. Tabular numerals
+ * matter less here than in the card list -- there is only one row -- but the figures
+ * are the same kind as the cards' and are set the same way.
+ */
+.metric__value {
+  margin-top: var(--space-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-disp);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-disp);
+  color: var(--color-ink);
+}
+
+/*
+ * D-07's disclosure line. Label-sized and muted: it must be legible -- it carries the
+ * fact that a quarter of the headline is an estimate -- without competing with the
+ * headline for the eye.
+ */
+.metric__sub {
+  margin-top: var(--space-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+/* Tablet and up: four across, with 1px vertical rules between cells. The rules are
+ * drawn with border-inline-start on every cell but the first, so no extra DOM node
+ * exists purely to draw a line. Below 640px the rules are absent (this rule simply
+ * never applies) because a 2x2 grid with rules reads as a table. */
+@media (min-width: 640px) {
+  .summary-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .metric + .metric {
+    border-inline-start: 1px solid var(--color-border);
+    padding-inline-start: var(--space-xl);
+    margin-inline-start: calc(-1 * var(--space-xl) / 2);
+  }
+}

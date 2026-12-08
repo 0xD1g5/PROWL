@@ -1,0 +1,47 @@
+/*
+ * PlaceholderDetail -- the null-BSSID pseudo-AP page (Phase 13, 13-UI-SPEC § 3.2).
+ * Tokens only; the heading and subline reuse .network-table__heading / __subline.
+ */
+
+.placeholder-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.placeholder-detail__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-self: stretch;
+  min-width: 0;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.placeholder-detail__explanation {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.placeholder-detail__session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.placeholder-detail__session-name {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.placeholder-detail__mono {
+  font-family: var(--font-mono);
+}

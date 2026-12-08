@@ -1,0 +1,17 @@
+{
+  "local_start": "Local start",
+  "duration_s": "Duration",
+  "distance_driven_m": "Distance",
+  "aps": "Access points",
+  "aps_5ghz": "5 GHz access points",
+  "clients": "Clients",
+  "gps_fixes": "GPS fixes",
+  "gps_gaps": "GPS gaps",
+  "airodump_restarts": "Restarts",
+  "kismet_alerts": "Kismet alerts",
+  "sightings_located": "Sightings located",
+  "logged_packets_located": "Logged packets located",
+  "kismet_remainder": "Not ingested",
+  "integrity": "Integrity",
+  "integrity_verified": "Integrity"
+}

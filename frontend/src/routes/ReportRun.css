@@ -1,0 +1,158 @@
+/* Report run view -- 10.2-UI-SPEC § 3. Tokens only. */
+
+.report-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.report-run__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.report-run__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.report-run__heading {
+  margin: 0;
+  font-size: var(--text-head);
+  line-height: var(--lh-head);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+}
+
+.report-run__muted,
+.report-run__note {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.report-run__note {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+.report-run__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.report-run__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.report-run__label {
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.report-run__compare {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-min);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+}
+
+.report-run__checkbox {
+  accent-color: var(--color-ink);
+  width: var(--space-lg);
+  height: var(--space-lg);
+}
+
+.report-run__commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.report-run__refusal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-items: flex-start;
+}
+
+.report-run__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.report-run__scope {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+}
+
+.report-run__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  margin-top: var(--space-lg);
+}
+
+/* A re-run dims the previous sections instead of replacing them (R4). */
+.report-run__result--stale {
+  opacity: 0.6;
+  transition: opacity 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-run__result--stale {
+    transition: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .report-run__row {
+    flex-direction: column;
+    /* A wrapping column sizes its line to the widest item and can exceed the panel by the
+       picker's nowrap button; a single stretched line cannot. */
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .report-run__commands {
+    flex-direction: column;
+  }
+
+  .report-run__commands .btn {
+    width: 100%;
+  }
+}
+
+/* D-750: link buttons draw bare at rest and underline on hover and focus. The .btn geometry is Button.css's. */
+.report-run__toolbar a.btn,
+.report-run__refusal a.btn {
+  text-decoration: none;
+}
+
+.report-run__toolbar a.btn:hover,
+.report-run__toolbar a.btn:focus-visible,
+.report-run__refusal a.btn:hover,
+.report-run__refusal a.btn:focus-visible {
+  text-decoration: underline;
+}

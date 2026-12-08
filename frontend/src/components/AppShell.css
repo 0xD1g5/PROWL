@@ -1,0 +1,144 @@
+/*
+ * AppShell -- UI-SPEC section 1, Responsive, and the Accessibility floor.
+ * Mobile-first: the phone rules are the unprefixed ones and the breakpoints widen.
+ * Tokens only; a literal here is a contract violation.
+ */
+
+.app-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  /* R-10.2-1: phone, the wordmark takes its own row and the four links sit below it. */
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+}
+
+/*
+ * The span is the flex item and takes its own row below 640px. The wordmark SVG inside it
+ * is a block child sized by Wordmark.css (24px phone, 28px from 640px, D-05). The SVG must
+ * never take this class or the 100% basis, or its default preserveAspectRatio would centre
+ * the logo on phones.
+ */
+.app-header__wordmark {
+  flex-basis: 100%;
+}
+
+.app-header__theme {
+  /* D-737: phone, the theme control takes its own third row below the nav (F4). */
+  flex-basis: 100%;
+}
+
+.app-header__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.app-header__link {
+  display: inline-flex;
+  align-items: center;
+  /* The hit area is --touch-min at EVERY breakpoint, not only on phone: the app is
+   * used in the field (BUILD-SPEC 8.3). The visual text is not enlarged to match. */
+  min-height: var(--touch-min);
+  padding: 0 var(--space-sm);
+
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* One of the six places --color-accent is allowed (UI-SPEC Color): the active nav
+ * item. It is not a general link colour. */
+.app-header__link--active {
+  color: var(--color-accent);
+}
+
+.app-header__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  /* Phone. Widened at both breakpoints below. */
+  padding: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .app-header__inner {
+    padding: var(--space-lg);
+    flex-wrap: nowrap;
+  }
+
+  .app-header__wordmark {
+    flex-basis: auto;
+  }
+
+  .app-header__theme {
+    flex-basis: auto;
+  }
+
+  .app-header__nav {
+    /* D-737: nav and theme control sit together at the right (F4). */
+    margin-inline-start: auto;
+    gap: var(--space-md);
+  }
+
+  .app-main {
+    padding: var(--space-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-main {
+    padding: var(--space-3xl) var(--space-lg);
+  }
+}
+
+/*
+ * D-299 / R-11-6 / A-11-12: below 480px of viewport height the header gives back its block
+ * padding on every view. >= 640 wide: 24 -> 8 top and bottom, header 93 -> 60px; < 640 wide:
+ * 16 -> 8, header 105 -> 89px. Inline padding is untouched. It follows both width blocks, so
+ * it wins by source order. This is what closes a 667x375 phone's map scroll with a tile key.
+ */
+@media (max-height: 479px) {
+  .app-header__inner {
+    padding-block: var(--space-sm);
+  }
+}
+
+/* D-217 / A-08-2: the map route fills the viewport below the header. */
+.app-shell--fill {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.app-shell--fill > .app-header {
+  flex: none;
+}
+
+/* Two classes out-rank `.app-main`'s padding at both the 640px and 1024px breakpoints. */
+.app-main.app-main--fill {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}

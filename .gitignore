@@ -1,0 +1,103 @@
+# PROWL
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+# The snapshot `--replace` retains as its undo (CR-03). It is a FULL COPY of a
+# capture database, and the `*.db` pattern above does NOT match it: the filename
+# is `prowl.db.prowl-bak-<stamp>`, which does not end in `.db`. An operator using
+# the README's documented default of `./prowl.db` inside the repo would otherwise
+# produce an untracked copy of capture data on the first `--replace` (spec §11).
+*.prowl-bak-*
+
+# Phase 17 (D-413/D-425): the serve lockfile beside a database
+*.prowl-serve
+.env
+# The operator's CARTO basemap API key (Phase 8, D-220), read by Vite at build time.
+# A personal credential: never committed. Vite loads every .env.*.local the same way.
+frontend/.env.local
+frontend/.env.*.local
+# Vite also loads .env.[mode] for every mode (production for build, development for dev,
+# test for vitest, and any custom mode), so every such file can hold the key. Ignore all.
+frontend/.env.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+# The built PROWL.app bundle's Info.plist carries this checkout's absolute path (D-394).
+# Named explicitly so deleting the `build/` pattern above cannot un-ignore it.
+build/app/
+
+# Node
+# Installed packages and build output are both reproducible from
+# `frontend/package-lock.json`, which IS committed -- it is the supply-chain pin, and
+# `npm ci` reinstalls the exact resolved tree from it. The two paths below are named
+# explicitly even though `node_modules/` and `dist/` above already match them, so that
+# deleting an unrelated pattern cannot silently un-ignore a 100 MB install directory.
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.vite/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# GSD runtime (machine-local; .gsd/ is a capability install mirror)
+.gsd/
+.planning/state.json
+.planning/milestone.lock
+
+# Capture data never goes on a code host: real BSSIDs, client MACs, and GPS tracks.
+# See the Fixtures section in README.md for how to provision a working tree.
+fixtures/
+# PUB-03: Kismet logs and pcapng captures are capture data wherever they sit, inside
+# fixtures/ or not. The pre-push hook refuses them by path as well.
+*.kismet
+*.pcapng
+# D-812: any letter case (this checkout has core.ignorecase off).
+*.[kK][iI][sS][mM][eE][tT]
+*.[pP][cC][aA][pP][nN][gG]
+
+# The synthetic session the docs are built on, written by scripts/make_demo_session.py.
+# Every value in it is invented and it is regenerable, so it is never committed.
+demo-session/
+
+# ./captures is the default PROWL_CAPTURE_ROOT. A real capture folder copied there holds
+# BSSIDs, client MACs and GPS tracks, so it must never show up as untracked.
+captures/
+# make test keeps its temp files here, on this volume rather than the system disk.
+.pytest-tmp/
+# make test-timing keeps its own, so it never wipes a running make test's files.
+.pytest-tmp-timing/
+
+# Phase 27 UAT database (D-666): built from fixtures/, holds real BSSIDs, never committed
+.uat27/
+
+# D-778: the real drives' on-disk folder and session names, stamps, pinned counts and
+# place/route words. Private identity data that must never reach a code host; the
+# committed template with invented values is tests/real/drives.local.example.toml.
+tests/real/drives.local.toml
+
+# D-712: the operator's own access-point names (self-AP allowlist), loaded into every
+# ingest by cli.load_self_aps. Private: they would identify the operator's van, phone and
+# home router. The committed template with invented names is self_aps.txt.example.
+self_aps.txt
+
+# D-713: the publish deny-list. It holds the real place words, route forms, on-disk names,
+# stamps, dates, self-AP and other real ESSIDs, the host name and the login, so it is the
+# most sensitive file in the checkout and must never reach a code host. The committed
+# template with invented values is publish_denylist.example.toml.
+publish_denylist.local.toml
+
+# D-840: the deny-list builder's private state input (tests/real/build_denylist.py reads
+# it by default). It names a real place, so it is gitignored like the deny-list itself.
+publish_denylist_state.local.json

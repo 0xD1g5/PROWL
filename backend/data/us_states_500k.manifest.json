@@ -1,0 +1,16 @@
+{
+  "source_url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_state_500k.zip",
+  "vintage": 2025,
+  "scale": "500k",
+  "original_filename": "cb_2025_us_state_500k.zip",
+  "original_sha256": "9cbfe171dad1555e11770c981d8f4db9e687a65c86f5bdae684eeb487e2e9b80",
+  "geojson_sha256": "78cdf3e37c51eff390e0a4bfcdfb33ceb9fad7a4f58154240ebc213ac342ecfa",
+  "committed_sha256": "e469ae0055c6ced4289364a23473526cea1812c85552ceffb12157be2eaadd9e",
+  "conversion": "python scripts/build_state_boundaries.py <zip> backend/data/us_states_500k.geojson.gz --decimals 5",
+  "simplification": "none beyond the Census 1:500,000 generalisation; coordinates rounded to 5 decimal places",
+  "datum": "NAD83 (source .prj); used as WGS84 lon/lat",
+  "entities": 56,
+  "generalisation_tolerance_m": 250,
+  "tolerance_basis": "covers 99.53% of land state-line vertices vs TIGER/Line 2025 (p99 185 m); also checked against a sample coastline",
+  "licence": "Not copyrighted; free to use; acknowledgement must be given to the U.S. Census Bureau as the source."
+}

@@ -1,0 +1,66 @@
+/* ReportDeltas -- UI-SPEC § 7. Tokens only; the change cell is ink, never a verdict colour. */
+
+.report-deltas {
+  min-width: 0;
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.report-deltas__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.report-deltas__table th,
+.report-deltas__table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.report-deltas__table tbody tr:last-child th,
+.report-deltas__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-deltas__table thead th,
+.report-deltas__label {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+  color: var(--color-ink-muted);
+}
+
+.report-deltas__table thead th.report-deltas__num {
+  text-align: right;
+}
+
+.report-deltas__num {
+  text-align: right;
+}
+
+.report-deltas__fig {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
+}
+
+.report-deltas__change {
+  color: var(--color-ink);
+}
+
+.report-deltas__note {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+  line-height: var(--lh-body);
+  color: var(--color-ink-muted);
+}

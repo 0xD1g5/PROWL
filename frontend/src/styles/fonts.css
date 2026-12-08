@@ -1,0 +1,61 @@
+/*
+ * The ONE stylesheet that declares font faces. The app bundles two pinned OFL families
+ * (Instrument Sans and JetBrains Mono, 400 and 600) as local files under src/assets/fonts;
+ * Vite emits them as hashed assets and nothing is fetched from a network.
+ *
+ * Order is load-bearing (G1-7 amendment, Gate 2 Q1): the last declared face of a family
+ * wins for a code point, so the two borrow blocks at the end, which map 13 symbol code
+ * points of the Instrument Sans family onto the JetBrains Mono files, must stay last.
+ * Never redeclare a full face after them. tests/test_brand_census.py pins the block count,
+ * the order and the file hashes.
+ */
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/instrument-sans-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/instrument-sans-latin-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-400.woff2") format("woff2");
+  unicode-range: U+25C6, U+00B1, U+26A0, U+2713, U+2715, U+2298, U+2205, U+25B2, U+25BC, U+0394, U+2218, U+2248, U+00B7;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-600.woff2") format("woff2");
+  unicode-range: U+25C6, U+00B1, U+26A0, U+2713, U+2715, U+2298, U+2205, U+25B2, U+25BC, U+0394, U+2218, U+2248, U+00B7;
+}

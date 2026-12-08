@@ -1,0 +1,37 @@
+/*
+ * CompareMap -- only what RouteMap.css does not already give the shared .route-map layout.
+ * Tokens only. The header panel and the toolbar keep their natural height so the stage takes
+ * the rest of the viewport.
+ */
+
+.compare-map__header {
+  flex: none;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.compare-map__toolbar {
+  grid-template-areas: "controls";
+}
+
+/*
+ * D-491: a radius change in flight. The previous markers and status badges stay on screen,
+ * dimmed, until the new answer lands. Data panes only: never the tile pane, never the tracks.
+ * The value is the one stale-content opacity token (the table's own rule predates the token
+ * and is census-pinned, so it keeps its literal).
+ */
+.route-map[data-recomputing] path[data-stack-index],
+.route-map[data-recomputing] .leaflet-compare-status-pane {
+  opacity: var(--stale-opacity);
+  transition: opacity 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-map[data-recomputing] path[data-stack-index],
+  .route-map[data-recomputing] .leaflet-compare-status-pane {
+    transition: none;
+  }
+}

@@ -1,0 +1,45 @@
+/*
+ * CollectorBadge -- UI-SPEC section 3(b), D-21.
+ *
+ * THE TWO RENDERED VARIANTS MUST BE DISTINGUISHABLE WITH ALL COLOUR REMOVED. That is
+ * not decoration: an operator who cannot separate the two hues must still be able to
+ * tell a measured collector VERSION from the engine's fallback CLASSIFICATION, because
+ * reading `legacy airodump` as a version is reading a fact the capture never recorded.
+ * Three non-colour channels carry it -- border style (dashed vs solid), fill (none vs
+ * tinted) and typeface (sans vs mono) -- and CollectorBadge.test.tsx asserts on
+ * the declarations in this file rather than on computed style, because jsdom does not
+ * apply this stylesheet and a getComputedStyle assertion here would examine nothing.
+ */
+
+.collector-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-label);
+}
+
+/* Variant 2 -- the engine's fallback classification. Deliberately NOT mono:
+ * --font-mono is reserved for figures the operator compares or verifies, and a
+ * classification is not one. */
+.collector-badge--classification {
+  background: transparent;
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-ink-muted); /* 9.01:1 on surface in light, 7.37:1 in dark */
+  font-family: var(--font-sans);
+  /* G1-13: no synthesized italic. The cue holds without an italic face (dashed edge,
+   * no fill, sans against the version's mono). */
+  font-synthesis: none;
+}
+
+/* Variant 3 -- a real collector version read from the .meta. Mono, because it is a
+ * figure the operator compares card against card. */
+.collector-badge--version {
+  background: var(--color-neutral-tint);
+  border: 1px solid var(--color-neutral-tint);
+  color: var(--color-neutral); /* 6.87:1 on its tint in light, 6.43:1 in dark */
+  font-family: var(--font-mono);
+  font-style: normal;
+}
